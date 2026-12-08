@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HexaEdge presenter script (about 11 minutes)</title>
+<style>
+@font-face{font-family:Sora;src:url(fonts/sora-latin-700-normal.woff2) format('woff2');font-weight:700}
+@font-face{font-family:Sora;src:url(fonts/sora-latin-600-normal.woff2) format('woff2');font-weight:600}
+@font-face{font-family:'DM Sans';src:url(fonts/dm-sans-latin-400-normal.woff2) format('woff2');font-weight:400}
+@font-face{font-family:'DM Sans';src:url(fonts/dm-sans-latin-500-normal.woff2) format('woff2');font-weight:500}
+@font-face{font-family:'DM Sans';src:url(fonts/dm-sans-latin-700-normal.woff2) format('woff2');font-weight:700}
+@font-face{font-family:'DM Sans';src:url(fonts/dm-sans-latin-400-italic.woff2) format('woff2');font-weight:400;font-style:italic}
+:root{--ink:#0E1B4D;--body:#28355A;--muted:#56648A;--line:#D8E0F0;--soft:#EEF3FB;--paper:#FFFFFF;--bg:#F5F7FC;--blue:#1A56C4;
+  --click:#E3ECFF;--auto:#EFF1F5;--screen:#FFF2DE;--next:#E6F4EA}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--body);font:400 17px/1.6 'DM Sans',system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:56px 40px 96px;background:var(--paper);min-height:100vh}
+h1,h2,h3{font-family:Sora,system-ui,sans-serif;color:var(--ink);letter-spacing:-.015em;line-height:1.2}
+h1{font-size:38px;margin:0 0 10px}
+h2{font-size:24px;margin:0}
+h3{font-size:19px;font-weight:600;margin:28px 0 10px}
+p{margin:0 0 12px}
+a{color:var(--blue)}
+b{color:var(--ink)}
+.lede{font-size:20px;color:var(--muted);margin-bottom:22px}
+.meta{font-size:15px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;margin:10px 0 18px;font-size:16px}
+th,td{text-align:left;vertical-align:middle;padding:8px 12px;border-bottom:1px solid var(--line)}
+th{font-weight:700;color:var(--ink);background:var(--soft);font-size:15px}
+td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td input{font:500 16px 'DM Sans',sans-serif;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 10px;width:100%;max-width:260px;background:#fff}
+td input:focus{outline:2px solid var(--blue);outline-offset:1px}
+.tips{margin:22px 0;padding:18px 22px;border-radius:14px;background:var(--soft)}
+.tips h2{margin:0 0 8px;font-size:19px;font-weight:600}
+h2.sub{font-size:19px;font-weight:600;margin:28px 0 10px}
+.tips ul{margin:0;padding-left:20px}
+.tips li{margin:5px 0}
+kbd{display:inline-block;min-width:26px;padding:1px 7px;border:1px solid #B8C4E0;border-radius:6px;box-shadow:0 1px 0 #B8C4E0;background:#fff;font:700 14px 'DM Sans',sans-serif;color:var(--ink);text-align:center}
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 0}
+.legend span{padding:5px 12px;border-radius:999px;font-size:14px;font-weight:500;color:var(--ink)}
+.slide{margin:56px 0 0;padding-top:30px;border-top:1px solid var(--line)}
+.shead{display:grid;grid-template-columns:232px 1fr;gap:24px;align-items:start;margin-bottom:18px}
+.shead img{width:232px;aspect-ratio:16/9;object-fit:cover;border-radius:10px;display:block;box-shadow:0 1px 3px rgba(14,27,77,.25)}
+.shead .no{font:600 14px 'DM Sans',sans-serif;color:var(--muted);margin-bottom:4px}
+.shead .stitle{margin:6px 0 10px;font-size:16px;color:var(--muted);font-style:italic}
+.chips{display:flex;flex-wrap:wrap;gap:8px;font-size:14px}
+.chips span{padding:4px 11px;border-radius:999px;background:var(--soft);color:var(--ink);font-weight:500}
+.chips .spk{background:#E3ECFF}
+.chips a{padding:4px 11px;border-radius:999px;border:1px solid var(--line);text-decoration:none;font-weight:500}
+.say{font-size:19px;line-height:1.6;color:var(--ink);margin:0 0 14px}
+.cue{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:baseline;margin:14px 0;padding:12px 16px;border-radius:12px;font-size:16px}
+.cue .lab{font-weight:700;color:var(--ink);white-space:nowrap}
+.cue.click{background:var(--click)}
+.cue.auto{background:var(--auto)}
+.cue.screen{background:var(--screen)}
+.cue.next{background:var(--next)}
+.wait{display:block;font-size:15px;color:var(--muted);margin-top:4px}
+.hand{font-size:16px;color:var(--muted);margin:4px 0 14px}
+.hand b{color:var(--ink)}
+.qa td:first-child{width:34%;font-weight:500;color:var(--ink)}
+.foot{margin-top:56px;font-size:14px;color:var(--muted)}
+@media print{
+  body{background:#fff;font-size:12pt}
+  main{max-width:none;padding:0}
+  .slide{break-inside:auto}
+  .shead,.cue{break-inside:avoid}
+  td input{border:0;padding:0}
+  a{color:inherit;text-decoration:none}
+}
+</style>
+</head>
+<body>
+<main>
+
+<h1>Presenter script, 11-minute version</h1>
+<p class="lede">"Start with your top 15% of customers". 14 slides, six speakers, about 11 minutes.</p>
+<p class="meta">For the HTML deck <code>index.html</code>. Every line uses only the deck's numbers; see <code>HexaEdge_numbers_explained.html</code> for where each one comes from. Timings assume a calm pace of about 130 words a minute, plus the time the animations and videos take.</p>
+
+<div class="tips">
+  <h2>Before you start</h2>
+  <ul>
+    <li>Open <code>index.html</code> in Chrome and press <kbd>F</kbd> for fullscreen. It works offline.</li>
+    <li><kbd>→</kbd>, <kbd>Space</kbd> or a clicker moves on one step. <kbd>←</kbd> goes back one step. <kbd>Home</kbd> returns to slide 1.</li>
+    <li><b>Wait for each animation to finish before the next press.</b> If you press while something is still moving, that first press only finishes the animation; press again to move on. During a video, a press jumps to the video's last frame.</li>
+    <li>Clicking on the slide also moves on, except on the interactive parts: the bands on slide 7, the slider and the teal bar on slide 9, "Monthly job" on slide 10 and the switch on slide 11.</li>
+    <li>Do not press <kbd>N</kbd> while the screen is shared: the speaker notes open on top of the slide. Use this script instead.</li>
+    <li>The deck stops after slide 14. For questions, press <kbd>G</kbd> and click an appendix slide (15 to 19); <kbd>Esc</kbd> closes the overview.</li>
+  </ul>
+  <div class="legend">
+    <span style="background:var(--auto)">Plays by itself</span>
+    <span style="background:var(--click)">Press → for the next animation</span>
+    <span style="background:var(--screen)">On-screen click (optional, does not move on)</span>
+    <span style="background:var(--next)">Press → for the next slide</span>
+  </div>
+</div>
+
+<h2 class="sub">Speaker plan</h2>
+<p class="meta">Type each presenter's name once; it is saved in this browser and shown throughout the script.</p>
+<table id="plan">
+  <thead><tr><th>Speaker</th><th>Name</th><th>Slides</th><th class="num">Time</th><th class="num">Starts at</th></tr></thead>
+  <tbody></tbody>
+  <tfoot><tr><th colspan="3">Total</th><th class="num" id="total"></th><th></th></tr></tfoot>
+</table>
+
+<!-- ================================================================ -->
+<section class="slide" id="s1" data-n="1" data-steps="1" data-sec="15" data-spk="1">
+  <div class="shead"><img src="assets/thumbs/slide-01.jpg" alt="Slide 1 thumbnail">
+    <div><div class="no">Slide 1 · Cover</div><h2>Start with your top 15% of customers</h2>
+      <div class="chips" style="margin-top:12px"><span class="spk" data-s="1"></span><span class="t"></span><span class="at"></span><a href="index.html?slide=1&amp;step=1">Open in deck</a></div></div></div>
+  <div class="cue auto"><span class="lab">Plays by itself</span><span>The title fades in, then the subtitle, the team line and the logo. In the background, 30 of the dots glow faintly teal.</span></div>
+  <p class="say">Good morning. We are team HexaEdge, and we have one proposal for you today: start with your top 15 percent of customers.</p>
+  <div class="cue next"><span class="lab">Press →</span><span>Next slide.</span></div>
+</section>
+
+<section class="slide" id="s2" data-n="2" data-steps="1" data-sec="25" data-spk="1">
+  <div class="shead"><img src="assets/thumbs/slide-02.jpg" alt="Slide 2 thumbnail">
+    <div><div class="no">Slide 2 · Team</div><h2>Six analysts who worked through five years of your sales data</h2>
+      <div class="chips" style="margin-top:12px"><span class="spk" data-s="1"></span><span class="t"></span><span class="at"></span><a href="index.html?slide=2&amp;step=1">Open in deck</a></div></div></div>
+  <div class="cue auto"><span class="lab">Plays by itself</span><span>The six portraits rise in one after another, then "Why we are here" and "Why us".</span></div>
+  <p class="say">Your CTO asked us to look at personal recommendations. We worked from five years of your sales data, about 1.8 million order lines, and tested our rules on two years they had never seen.</p>
+  <p class="say">One promise before we start: anything we expect but have not measured, we will call "expected".</p>
+  <div class="cue next"><span class="lab">Press →</span><span>Next slide.</span></div>
+</section>
+
+<section class="slide" id="s3" data-n="3" data-steps="1" data-sec="45" data-spk="1">
+  <div class="shead"><img src="assets/thumbs/slide-03.jpg" alt="Slide 3 thumbnail">
+    <div><div class="no">Slide 3 · The solution up front</div><h2>Personalizing for 15% of customers could add about $186M a year</h2>
+      <div class="chips" style="margin-top:12px"><span class="spk" data-s="1"></span><span class="t"></span><span class="at"></span><a href="index.html?slide=3&amp;step=1">Open in deck</a></div></div></div>
+  <div class="cue auto"><span class="lab">Plays by itself</span><span>The dots line up into a field of 200, and 30 light up teal in a wave. Three numbers count up one after another: 150,000 customers, +20% expected sales, about $186M a year. Then the two quiet lines appear.<span class="wait">About 5 seconds. Start speaking when the first number appears.</span></span></div>
+  <p class="say">Each dot here is 5,000 of your customers. Our proposal is small and safe. Start with the 150,000 most engaged customers, about 15 percent. For them we expect sales to rise about 20 percent, roughly 186 million dollars a year.</p>
+  <p class="say">That 20 percent is the assumed lift for this group: expected, not measured, and extra sales, not profit. The other 850,000 stay exactly as they are. For the Webmaster: two fields your site reads, no model at checkout.</p>
+  <p class="hand">Hand-off: "To make this concrete, <b data-s="2"></b> will introduce you to one of these customers."</p>
+  <div class="cue next"><span class="lab">Press →</span><span>Next slide.</span></div>
+</section>
+
+<section class="slide" id="s4" data-n="4" data-steps="7" data-sec="135" data-spk="2">
+  <div class="shead"><img src="assets/thumbs/slide-04.jpg" alt="Slide 4 thumbnail">
+    <div><div class="no">Slide 4 · Meet Customer A (the centerpiece, 7 steps)</div><h2>Same customer, same page: now it shows what she actually buys</h2>
+      <p class="stitle">The title only appears at the end of step 6.</p>
+      <div class="chips"><span class="spk" data-s="2"></span><span class="t"></span><span class="at"></span><a href="index.html?slide=4&amp;step=1">Open in deck</a></div></div></div>
+  <div class="cue auto"><span class="lab">Plays by itself</span><span>Step 1, persona: the illustration of Customer A on the left. On the right, "Meet Customer A", then three facts one at a time: 118 order days in 2022, $6,279 spent in 2022, what she buys.</span></div>
+  <p class="say">Meet Customer A. She is a real customer from your data, anonymised. She ordered from you on 118 different days in 2022, about every three days, and spent $6,279. She buys pet supplements, wipes, dog food and protein shakes.</p>
+  <div class="cue click"><span class="lab">Press → (2 of 7)</span><span>Room: the persona fades and video 1 plays. She sits down and opens her laptop.<span class="wait">Let the video finish, about 5 seconds.</span></span></div>
+  <p class="say">Let's follow her to your site.</p>
+  <div class="cue click"><span class="lab">Press → (3 of 7)</span><span>Push-in: video 2 moves in towards the laptop and stops on the blank screen.<span class="wait">About 5 seconds. Stay quiet and let it land.</span></span></div>
+  <div class="cue click"><span class="lab">Press → (4 of 7)</span><span>The screen lights up with today's page, "Best sellers", then the camera moves into it until the page fills the screen.<span class="wait">About 4 seconds.</span></span></div>
+  <p class="say">This is what your site shows her today: bananas, batteries, the same list everyone sees. In 2022, only one of her 321 purchase lines was one of these five best-sellers. This is a mock-up of our assumption, to be confirmed with your team.</p>
+  <div class="cue click"><span class="lab">Press → (5 of 7)</span><span>A panel rises under the page: "Is what she buys next already on the list?" Bar 1, "Best-seller list", fills to 0.36%.</span></div>
+  <p class="say">We tested this on past purchases: the best-seller list covers only 0.36 percent of what customers buy next.</p>
+  <div class="cue click"><span class="lab">Press → (6 of 7)</span><span>The flip: the heading changes to "Buy it again" and the five tiles turn over one by one into her own products, with 13×, 11×, 9×, 8× and 8× bought. "Free shipping on reorders" slides in, bar 2 "Her own list" fills to 3.33%, "about 9×" pops in, and finally the slide title appears.<span class="wait">About 6 seconds. Wait for the title before the next press.</span></span></div>
+  <p class="say">Now the same page with her own items on it: the products she bought most before 2022, her pet supplements 13 and 11 times, a protein shake 9 times, dog wipes and dog food 8 times each. Free shipping on reorders is one of the perks we propose for this group.</p>
+  <p class="say">A customer's own list covers 3.33 percent of what they buy next, about nine times more. That is a test on past purchases, not a sales result.</p>
+  <div class="cue click"><span class="lab">Press → (7 of 7)</span><span>Sales chart: the page dims and a panel opens, "Yearly sales from the top 15%". A solid bar for today, $929M, with a dashed teal block on top, +$186M expected, then the formula line.</span></div>
+  <p class="say">Today these 150,000 customers spend about 929 million dollars a year with you. If their sales rise 20 percent, that is about 186 million dollars more a year: 150,000 customers, times $6,193 average spend, times 20 percent. This is expected, not measured.</p>
+  <p class="hand">Bridge to slide 5 (same speaker): "And Customer A is not unusual."</p>
+  <div class="cue next"><span class="lab">Press →</span><span>Next slide.</span></div>
+</section>
+
+<section class="slide" id="s5" data-n="5" data-steps="1" data-sec="65" data-spk="2">
+  <div class="shead"><img src="assets/thumbs/slide-05.jpg" alt="Slide 5 thumbnail">
+    <div><div class="no">Slide 5 · Why these 15%</div><h2>Your most engaged 15% bring in 43% of sales and see the average page</h2>
+      <div class="chips" style="margin-top:12px"><span class="spk" data-s="2"></span><span class="t"></span><span class="at"></span><a href="index.html?slide=5&amp;step=1">Open in deck</a></div></div></div>
+  <div class="cue auto"><span class="lab">Plays by itself</span><span>The 30 teal dots rise out of the grey field. "43%" counts up, then two bars draw: $6,193 for the top 15% against $1,429 for everyone else.</span></div>
+  <p class="say">Customer A is one of the customers who order about every five days: 76 or more order days in 2022, and she has 118. Together they are 15 percent of customers and bring 43 percent of sales, and spend about $6,200 a year against $1,400 for everyone else.</p>
+  <p class="say">How we found them: we took the 4,856 customers who bought in 2022, with gift card reloads and 20 bulk accounts set aside, and ranked them by how many different days they ordered. The top 15 percent is 728 customers. We rank by how often people come back, not by one big purchase, because a buy-again list helps people who come back. And today they see exactly the same page as everyone else.</p>
+  <p class="hand">Hand-off: "How do we find these groups every month? <b data-s="3"></b> will explain."</p>
+  <div class="cue next"><span class="lab">Press →</span><span>Next slide.</span></div>
+</section>
+
+<section class="slide" id="s6" data-n="6" data-steps="1" data-sec="60" data-spk="3">
+  <div class="shead"><img src="assets/thumbs/slide-06.jpg" alt="Slide 6 thumbnail">
+    <div><div class="no">Slide 6 · How we found them, in plain words</div><h2>We look at the last 12 months and ask four yes/no questions</h2>
+      <div class="chips" style="margin-top:12px"><span class="spk" data-s="3"></span><span class="t"></span><span class="at"></span><a href="index.html?slide=6&amp;step=1">Open in deck</a></div></div></div>
+  <div class="cue auto"><span class="lab">Plays by itself</span><span>The four questions appear one by one, each with a "yes" line to a group name (New, Lapsed, Most engaged, Regulars, then Occasional). Then 61% and 97% count up on the right.<span class="wait">About 6 seconds.</span></span></div>
+  <p class="say">This part is short on purpose. We only need each customer's last twelve months of orders and four yes-or-no questions: is this their first order, or none yet? No orders in the last twelve months? More than 3.3 orders a month? Orders in at least 7 of the last 12 months?</p>
+  <p class="say">The groups are stable: 61 percent of customers are in the same group two years later, against 31 percent by chance, and 97 percent are in the same or the next group.</p>
+  <p class="say">One detail: these questions sort every customer each month, while the top 15 percent is chosen by order days. The details are in the appendix.</p>
+  <p class="hand">Bridge to slide 7 (same speaker): "So what does each group get?"</p>
+  <div class="cue next"><span class="lab">Press →</span><span>Next slide.</span></div>
+</section>
+
+<section class="slide" id="s7" data-n="7" data-steps="2" data-sec="40" data-spk="3">
+  <div class="shead"><img src="assets/thumbs/slide-07.jpg" alt="Slide 7 thumbnail">
+    <div><div class="no">Slide 7 · What each group gets (2 steps)</div><h2>Each group gets one clear offer, and the best customers get perks, not discounts</h2>
+      <div class="chips" style="margin-top:12px"><span class="spk" data-s="3"></span><span class="t"></span><span class="at"></span><a href="index.html?slide=7&amp;step=1">Open in deck</a></div></div></div>
+  <div class="cue auto"><span class="lab">Plays by itself</span><span>Five closed bands slide in, one per group, the top 15% first.</span></div>
+  <p class="say">The best customers buy anyway, so we give them convenience and perks, not discounts.</p>
+  <div class="cue click"><span class="lab">Press → (2 of 2)</span><span>The five bands open one after another, each showing its offer.<span class="wait">About 3 seconds.</span></span></div>
+  <div class="cue screen"><span class="lab">Instead, if you like</span><span>Click a single band to open or close it while you talk about it; clicking a band never moves the slide on. If you open all five this way, the next → press changes nothing you can see: press → once more to move on.</span></div>
+  <p class="say">For the most engaged: subscribe-and-save on items they reorder, early access and their own buy-again list. Regulars get reorder reminders and free shipping, Occasional customers holiday and gift campaigns, Lapsed customers one time-limited win-back offer, and New customers a welcome series.</p>
+  <p class="say">These are proposals for the CMO to shape; we have no promotion history in the data.</p>
+  <p class="hand">Hand-off: "<b data-s="4"></b> will show you the evidence, and what it is worth."</p>
+  <div class="cue next"><span class="lab">Press →</span><span>Next slide.</span></div>
+</section>
+
+<section class="slide" id="s8" data-n="8" data-steps="1" data-sec="40" data-spk="4">
+  <div class="shead"><img src="assets/thumbs/slide-08.jpg" alt="Slide 8 thumbnail">
+    <div><div class="no">Slide 8 · Evidence</div><h2>A customer's own favorites predict the next purchase about 9 times better than best-sellers</h2>
+      <div class="chips" style="margin-top:12px"><span class="spk" data-s="4"></span><span class="t"></span><span class="at"></span><a href="index.html?slide=8&amp;step=1">Open in deck</a></div></div></div>
+  <div class="cue auto"><span class="lab">Plays by itself</span><span>Two bars draw, 0.36% against 3.33%, and "about 9×" pops in. Below, the five best-sellers and Customer A's own five products.</span></div>
+  <p class="say">To check whether personal lists make sense, we looked backwards. We built each customer's list from their 2018 to 2020 purchases and checked it against what they bought in 2021 and 2022. It beats the best-seller list by about nine times, and for the most engaged customers by about 10.6 times.</p>
+  <p class="say">Lists made per group barely help: the value is each customer's own history. That is a test on past purchases, not a sales result.</p>
+  <div class="cue next"><span class="lab">Press →</span><span>Next slide.</span></div>
+</section>
+
+<section class="slide" id="s9" data-n="9" data-steps="2" data-sec="55" data-spk="4">
+  <div class="shead"><img src="assets/thumbs/slide-09.jpg" alt="Slide 9 thumbnail">
+    <div><div class="no">Slide 9 · What it is worth (2 steps)</div><h2>The top 15% hold about three quarters of the value; everyone else adds little per customer</h2>
+      <div class="chips" style="margin-top:12px"><span class="spk" data-s="4"></span><span class="t"></span><span class="at"></span><a href="index.html?slide=9&amp;step=1">Open in deck</a></div></div></div>
+  <div class="cue auto"><span class="lab">Plays by itself</span><span>The teal dots stack into a tall column next to a flat grey platform. The chart builds: about $186M (dashed teal, expected) against $36M to $61M, then the per-customer values, "75% to 84%" and the slider, set at 20%.</span></div>
+  <p class="say">If it works as assumed, the top 15 percent add about 186 million dollars a year, about $1,240 per customer. The other 850,000 would add 36 to 61 million, only $43 to $71 each. So three quarters or more of the gain comes from the top 15 percent.</p>
+  <div class="cue screen"><span class="lab">On-screen click</span><span>Drag the slider to 10%: the top-15% figure changes to about $93M. Then drag it back to 20% before the next press. The slider stops only at 10%, 15% and 20%, and never moves the slide on.</span></div>
+  <p class="say">Even at half the lift, the top group still pays: at 10 percent it is still about 93 million dollars a year.</p>
+  <div class="cue click"><span class="lab">Press → (2 of 2)</span><span>The arithmetic line appears under the chart: 150,000 customers × $6,193 average × 20% = about $186M a year. Clicking the teal bar shows the same line; if you clicked it, this press still counts as step 2.</span></div>
+  <p class="say">The arithmetic: 150,000 customers, times $6,193, times 20 percent. Expected, not measured.</p>
+  <p class="hand">Hand-off: "That is the business case. Now, what it takes on the website: <b data-s="5"></b>."</p>
+  <div class="cue next"><span class="lab">Press →</span><span>Next slide.</span></div>
+</section>
+
+<section class="slide" id="s10" data-n="10" data-steps="2" data-sec="50" data-spk="5">
+  <div class="shead"><img src="assets/thumbs/slide-10.jpg" alt="Slide 10 thumbnail">
+    <div><div class="no">Slide 10 · What the website needs (2 steps)</div><h2>One monthly job, two fields, and your checkout just reads them</h2>
+      <div class="chips" style="margin-top:12px"><span class="spk" data-s="5"></span><span class="t"></span><span class="at"></span><a href="index.html?slide=10&amp;step=1">Open in deck</a></div></div></div>
+  <div class="cue auto"><span class="lab">Plays by itself</span><span>The flow draws from left to right: Purchase history → Monthly job → the two fields (segment, buy-again list) → Checkout page and Email. Then "No model at checkout", the two owner tags and the product-code note.<span class="wait">About 5 seconds.</span></span></div>
+  <p class="say">For the Webmaster: a batch job runs once a month and writes two fields per customer: the segment and the buy-again list, her top 10 items. Checkout and email only read those fields. Nothing runs at checkout, so nothing can slow it down. The Webmaster owns the fields; the CMO owns the offers.</p>
+  <div class="cue click"><span class="lab">Press → (2 of 2)</span><span>A box opens under the monthly job: "If it fails, the page shows today's best-sellers [proposed fallback, to confirm]". Clicking "Monthly job" opens the same box.</span></div>
+  <p class="say">If the job fails, the page can fall back to today's list. And because the same product appears under several codes, we propose a simple matching rule: match by product code and show the most common name, to confirm with your team.</p>
+  <div class="cue screen"><span class="lab">Only if asked</span><span>About speed: "Part 1 quoted about 2 seconds to score 5,046 customers on a laptop. That figure is inherited and we have not re-checked it."</span></div>
+  <div class="cue next"><span class="lab">Press →</span><span>Next slide.</span></div>
+</section>
+
+<section class="slide" id="s11" data-n="11" data-steps="1" data-sec="40" data-spk="5">
+  <div class="shead"><img src="assets/thumbs/slide-11.jpg" alt="Slide 11 thumbnail">
+    <div><div class="no">Slide 11 · Will it feel creepy?</div><h2>We keep recommendations helpful, not creepy: six rules</h2>
+      <div class="chips" style="margin-top:12px"><span class="spk" data-s="5"></span><span class="t"></span><span class="at"></span><a href="index.html?slide=11&amp;step=1">Open in deck</a></div></div></div>
+  <div class="cue auto"><span class="lab">Plays by itself</span><span>A small page mock-up slides in on the right; the six rules appear one by one on the left.<span class="wait">About 3 seconds.</span></span></div>
+  <p class="say">We use only items a customer already bought from you, never show group names, cap how often we show or email recommendations, give a one-click opt-out, leave out sensitive categories, and watch complaints and unsubscribes.</p>
+  <div class="cue screen"><span class="lab">On-screen click</span><span>Click the switch on the mock page: "Personal recommendations" turns Off and the "Buy it again" banner disappears. The switch never moves the slide on.</span></div>
+  <p class="say">One click, and the personal banner is gone. How often we show recommendations, and which categories count as sensitive, are yours to confirm.</p>
+  <p class="hand">Hand-off: "<b data-s="6"></b> will take you through the plan and how we prove it."</p>
+  <div class="cue next"><span class="lab">Press →</span><span>Next slide.</span></div>
+</section>
+
+<section class="slide" id="s12" data-n="12" data-steps="2" data-sec="35" data-spk="6">
+  <div class="shead"><img src="assets/thumbs/slide-12.jpg" alt="Slide 12 thumbnail">
+    <div><div class="no">Slide 12 · Plan, owners and change management (2 steps)</div><h2>About 20 weeks, with clear owners for marketing and for the website</h2>
+      <div class="chips" style="margin-top:12px"><span class="spk" data-s="6"></span><span class="t"></span><span class="at"></span><a href="index.html?slide=12&amp;step=1">Open in deck</a></div></div></div>
+  <div class="cue auto"><span class="lab">Plays by itself</span><span>Two swim lanes, Marketing and Website. The bars appear week by week, ending with the 12-week measured rollout and "Review at week 20".<span class="wait">About 3 seconds.</span></span></div>
+  <p class="say">Roughly 20 weeks: agree offers and fields first, build in weeks 2 to 6, soft launch to a small slice, then a 12-week measured rollout to the top 15 percent, and a review at week 20.</p>
+  <div class="cue click"><span class="lab">Press → (2 of 2)</span><span>The lanes slide up and four columns appear underneath: People, Process, Communication, Training.</span></div>
+  <p class="say">For change management we cover people, process, communication and training, with a one-page guide and a 30-minute walkthrough. Owners are placeholders until you name them.</p>
+  <div class="cue next"><span class="lab">Press →</span><span>Next slide.</span></div>
+</section>
+
+<section class="slide" id="s13" data-n="13" data-steps="2" data-sec="35" data-spk="6">
+  <div class="shead"><img src="assets/thumbs/slide-13.jpg" alt="Slide 13 thumbnail">
+    <div><div class="no">Slide 13 · How we will prove it (2 steps)</div><h2>A 12-week test will show whether the lift is real</h2>
+      <div class="chips" style="margin-top:12px"><span class="spk" data-s="6"></span><span class="t"></span><span class="at"></span><a href="index.html?slide=13&amp;step=1">Open in deck</a></div></div></div>
+  <div class="cue auto"><span class="lab">Plays by itself</span><span>The 30 teal dots gather in one group, with the line "The 150,000 most engaged customers, split at random".</span></div>
+  <p class="say">We do not ask you to believe the 20 percent.</p>
+  <div class="cue click"><span class="lab">Press → (2 of 2)</span><span>The dots split into two groups of 15: "75,000 keep today's page" and "75,000 get the new page". Then the measures, the timeline (Week 4 review, Week 12 decision) and the decision rule.<span class="wait">About 4 seconds.</span></span></div>
+  <p class="say">We split the 150,000 at random: half keep today's page, half get the new one. We watch spend per customer, and guard discounts, checkout speed and unsubscribes. We review at week 4 and decide at week 12. If spend per customer is clearly higher, we roll out to all 150,000. That is how expected becomes measured.</p>
+  <div class="cue next"><span class="lab">Press →</span><span>Next slide.</span></div>
+</section>
+
+<section class="slide" id="s14" data-n="14" data-steps="2" data-sec="30" data-spk="6">
+  <div class="shead"><img src="assets/thumbs/slide-14.jpg" alt="Slide 14 thumbnail">
+    <div><div class="no">Slide 14 · Three decisions (2 steps)</div><h2>We ask for three decisions today</h2>
+      <div class="chips" style="margin-top:12px"><span class="spk" data-s="6"></span><span class="t"></span><span class="at"></span><a href="index.html?slide=14&amp;step=1">Open in deck</a></div></div></div>
+  <div class="cue auto"><span class="lab">Plays by itself</span><span>Three statements stack in: CMO, Webmaster, Both.</span></div>
+  <p class="say">Three decisions: the CMO approves offers and a budget for the top 15 percent, the Webmaster confirms two fields and a start date, and together you agree to review after 12 weeks. Then you decide what happens for the other 850,000.</p>
+  <div class="cue click"><span class="lab">Press → (2 of 2)</span><span>The background fades to Customer A at her laptop, with the line "Customer A has ordered from you on 118 days. Next time, her page remembers."</span></div>
+  <p class="say">And Customer A? Next time she comes, her page remembers her. Thank you. We are happy to take your questions.</p>
+  <div class="cue next"><span class="lab">End</span><span>The main deck stops here; another press only shows "End of the main deck". For questions, press <kbd>G</kbd> and open an appendix slide.</span></div>
+</section>
+
+<!-- ================================================================ -->
+<section class="slide" id="qa">
+  <h2>Questions: where to go</h2>
+  <p class="meta" style="margin-top:8px">Press <kbd>G</kbd>, click the slide, answer, then <kbd>Esc</kbd> or <kbd>G</kbd> again. Answers use only the deck's numbers.</p>
+  <table class="qa">
+    <thead><tr><th>If they ask…</th><th>Answer, and where</th></tr></thead>
+    <tbody>
+      <tr><td>Is +20% realistic?</td><td>It is the assumed lift from the brief, not our estimate. Even at half, 10%, the top 15% alone still add about $93M a year. The 12-week test measures the real number. <i>Slide 9 slider, appendix 17, slide 13.</i></td></tr>
+      <tr><td>Is this profit?</td><td>No. Incremental sales only; discount and implementation costs are not included. <i>Appendix 17 and 19.</i></td></tr>
+      <tr><td>Why not everyone at once?</td><td>About $1,240 of extra sales per top-15% customer a year against $43 to $71 for everyone else, about 17 to 29 times more. The top 15% hold 75% to 84% of the gain, and the other 850,000 stay safe during the test. <i>Slide 9.</i></td></tr>
+      <tr><td>How did you clean the data?</td><td>An order is one customer on one day; gift card reloads excluded; 20 bulk accounts set aside; rows dated 2023 or later dropped. <i>Appendix 15.</i></td></tr>
+      <tr><td>Are the groups stable?</td><td>61% are in the same group two years later (31% by chance); 97% are in the same or the next group. Rules fitted on 2018-2020, applied unchanged to 2022. <i>Appendix 16.</i></td></tr>
+      <tr><td>Is the top 15% the same as the "most engaged" rule?</td><td>No. The four questions label everyone each month; the top 15% is chosen by order days (76 or more in 2022) and is what we used to size the value. <i>Slide 6 footnote.</i></td></tr>
+      <tr><td>The same product under several codes?</td><td>About 26,889 product codes map to more than one product name. We propose: match by product code, show the most common name, to confirm. <i>Appendix 18.</i></td></tr>
+      <tr><td>What did you assume?</td><td>The lifts are given; 2022 averages are scaled to 1,000,000 customers; the top 15% are chosen and measured in the same year; today's checkout is our assumption. <i>Appendix 19.</i></td></tr>
+      <tr><td>What if the monthly job fails?</td><td>The page falls back to today's best-sellers (proposed fallback, to confirm). <i>Slide 10, step 2.</i></td></tr>
+      <tr><td>How fast is the job?</td><td>"Part 1 quoted about 2 seconds to score 5,046 customers on a laptop. That figure is inherited and we have not re-checked it."</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<p class="foot">HexaEdge presenter script, 11-minute version, December 2026. Click counts match the deck: slide 4 has 7 steps; slides 7, 9, 10, 12, 13 and 14 have 2; every other slide has 1.</p>
+</main>
+
+<script>
+(function () {
+  const KEY = 'hexaedge.script.speakers';
+  let names = {};
+  try { names = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { names = {}; }
+  const label = s => (names[s] ? names[s] + ' (Speaker ' + s + ')' : '[Speaker ' + s + ']');
+  const mmss = t => Math.floor(t / 60) + ':' + String(Math.round(t % 60)).padStart(2, '0');
+  const secs = t => (t < 60 ? t + ' s' : mmss(t) + ' min');
+  const slides = [...document.querySelectorAll('section.slide[data-n]')];
+  // running start times and per-speaker totals
+  let clock = 0; const per = {};
+  slides.forEach(s => {
+    const d = +s.dataset.sec, k = s.dataset.spk;
+    s.querySelector('.chips .t').textContent = 'about ' + secs(d);
+    s.querySelector('.chips .at').textContent = 'starts at ' + mmss(clock);
+    per[k] = per[k] || { t: 0, start: clock, slides: [] };
+    per[k].t += d; per[k].slides.push(+s.dataset.n);
+    clock += d;
+  });
+  document.getElementById('total').textContent = 'about ' + mmss(clock) + ' min';
+  const body = document.querySelector('#plan tbody');
+  Object.keys(per).forEach(k => {
+    const p = per[k], sl = p.slides, range = sl.length > 1 ? sl[0] + ' to ' + sl[sl.length - 1] : String(sl[0]);
+    const tr = document.createElement('tr');
+    tr.innerHTML = '<td>Speaker ' + k + '</td><td><input data-s="' + k + '" placeholder="Name" aria-label="Name of speaker ' + k + '"></td><td>' + range + '</td><td class="num">' + mmss(p.t) + '</td><td class="num">' + mmss(p.start) + '</td>';
+    body.appendChild(tr);
+  });
+  function paint() {
+    document.querySelectorAll('[data-s]:not(input)').forEach(el => { el.textContent = label(el.dataset.s); });
+  }
+  document.querySelectorAll('#plan input').forEach(inp => {
+    inp.value = names[inp.dataset.s] || '';
+    inp.addEventListener('input', () => {
+      const v = inp.value.trim(); if (v) names[inp.dataset.s] = v; else delete names[inp.dataset.s];
+      try { localStorage.setItem(KEY, JSON.stringify(names)); } catch (e) { }
+      paint();
+    });
+  });
+  paint();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "name": "hexaedge-deck",
+  "version": "1.0.0",
+  "private": true,
+  "description": "HexaEdge CMO and Webmaster presentation: offline HTML deck plus PDF export",
+  "type": "module",
+  "scripts": {
+    "serve": "npx serve .",
+    "pdf": "node export_pdf.mjs",
+    "pdf:offline": "node export_pdf.mjs --offline"
+  },
+  "devDependencies": {
+    "playwright": "1.65.2"
+  }
+}

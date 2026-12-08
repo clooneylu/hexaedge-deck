@@ -1,0 +1,30 @@
+{
+  "source": "frames/vid2_last.png",
+  "video": "vid2.mp4",
+  "videoSize": [
+    1440,
+    1440
+  ],
+  "order": "tl,tr,br,bl",
+  "corners": [
+    [
+      136.0,
+      238.0
+    ],
+    [
+      1389.0,
+      238.0
+    ],
+    [
+      1389.0,
+      1063.0
+    ],
+    [
+      136.0,
+      1063.0
+    ]
+  ],
+  "method": "auto: EAF1F8 colour mask, largest region, line fit per side, corners = line intersections",
+  "fillRatio": 1.002,
+  "calibrate": "open index.html?calibrate to adjust by hand and paste the printed JSON here"
+}

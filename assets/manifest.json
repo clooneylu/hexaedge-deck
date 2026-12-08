@@ -1,0 +1,168 @@
+{
+ "note": "Files arrived in ./asset (singular). They were copied unchanged into ./assets and mapped by content (each image was opened and checked). Originals in ./asset are untouched.",
+ "files": {
+  "img1_woman.png": {
+   "role": "Customer A character, flat navy background",
+   "size": [
+    2048,
+    2048
+   ],
+   "expected": "portrait 3:4",
+   "issue": "square 1:1, not 3:4; background is #0A194C, not exactly #0E1B4D",
+   "used_as": "web/img1_woman_cutout.png (colour-key cutout, edges cleaned)"
+  },
+  "img2_room.png": {
+   "role": "empty night home office",
+   "size": [
+    2048,
+    2048
+   ],
+   "expected": "16:9",
+   "issue": "square 1:1; a different room from img3/img4/videos (other furniture), so not used in the sequence",
+   "used_as": "not used"
+  },
+  "img3_standing.png": {
+   "role": "Customer A standing beside the closed laptop",
+   "size": [
+    2048,
+    2048
+   ],
+   "expected": "16:9",
+   "issue": "square 1:1; daytime scene (the rest of the sequence is at night); identical to vid1 first frame",
+   "used_as": "web/img3_standing.jpg, fallback still for step 2 of slide 4"
+  },
+  "img4_seated.png": {
+   "role": "Customer A seated, laptop open, blank screen",
+   "size": [
+    2048,
+    2048
+   ],
+   "expected": "16:9",
+   "issue": "square 1:1; matches vid1 last frame and vid2 first frame",
+   "used_as": "web/img4_seated.jpg, slide 14 closing image and no-video fallback"
+  },
+  "img5_screen.png": {
+   "role": "close-up of the blank laptop screen (optional reference)",
+   "size": [
+    2048,
+    2048
+   ],
+   "expected": "16:9",
+   "issue": "square 1:1; matches vid2 last frame",
+   "used_as": "reference only"
+  },
+  "vid1.mp4": {
+   "role": "img3 -> img4: she sits and opens the laptop",
+   "size": [
+    1440,
+    1440
+   ],
+   "fps": 24,
+   "duration_s": 5.04,
+   "frames": 121,
+   "issue": "square; lighting goes from day to night during the clip",
+   "poster": "frames/vid1_first.jpg",
+   "last": "frames/vid1_last.jpg"
+  },
+  "vid2.mp4": {
+   "role": "push-in to the laptop screen",
+   "size": [
+    1440,
+    1440
+   ],
+   "fps": 24,
+   "duration_s": 5.04,
+   "frames": 121,
+   "issue": "square; only the last ~0.5 s (12 frames) is static, not a full second; the page is laid over the paused last frame, so this is harmless",
+   "poster": "frames/vid2_first.jpg",
+   "last": "frames/vid2_last.jpg"
+  },
+  "stability.png": {
+   "role": "2020->2022 transition heatmap",
+   "issue": "not supplied; appendix slide 16 shows only the three inherited numbers"
+  },
+  "logo": {
+   "role": "HexaEdge logo",
+   "issue": "not supplied; cover shows a [HexaEdge logo] placeholder. Drop assets/logo.png (or .svg) in and it is picked up automatically"
+  },
+  "logo.png": {
+   "role": "HexaEdge logo for the dark cover (slide 1)",
+   "source": "HexaEdge_McDonalds_ADB_Client_Presentation.pptx, slide 2 (team charter), top-right logo (2046x682, transparent PNG); same artwork as the logo the team sent",
+   "size": [
+    643,
+    168
+   ],
+   "issue": "original has dark navy \"Hexa\" lettering and hexagon segments that disappear on the navy deck background",
+   "used_as": "reversed version: navy parts turned white, blues and teal unchanged, empty margin cropped; shown 56 px tall. Unchanged original kept as logo-original.png"
+  },
+  "logo-original.png": {
+   "role": "unchanged logo (for light backgrounds)",
+   "source": "HexaEdge_McDonalds_ADB_Client_Presentation.pptx, slide 2 (team charter)",
+   "used_as": "not used in the deck"
+  },
+  "team/dexter-wei.jpg": {
+   "role": "team photo, slide 2",
+   "source": "HexaEdge_McDonalds_ADB_Client_Presentation.pptx, slide 2 (team charter), ppt/media/image6.png (168x168, already cut to a circle); matched to the name under it",
+   "size": [
+    320,
+    320
+   ],
+   "used_as": "square head-and-shoulders crop from 150 px of source, shown in a 146 px circle"
+  },
+  "team/andrea-zhang.jpg": {
+   "role": "team photo, slide 2",
+   "source": "HexaEdge_McDonalds_ADB_Client_Presentation.pptx, slide 2 (team charter), ppt/media/image7.jpg (116x144 with a 6 px blue frame (frame cut off)); matched to the name under it",
+   "size": [
+    320,
+    320
+   ],
+   "used_as": "square head-and-shoulders crop from 101 px of source, shown in a 146 px circle",
+   "issue": "low-resolution source; looks soft on large screens. Replace with a larger photo if available"
+  },
+  "team/clooney-lu.jpg": {
+   "role": "team photo, slide 2",
+   "source": "HexaEdge_McDonalds_ADB_Client_Presentation.pptx, slide 2 (team charter), ppt/media/image3.jpg (771x991); matched to the name under it",
+   "size": [
+    320,
+    320
+   ],
+   "used_as": "square head-and-shoulders crop from 771 px of source, shown in a 146 px circle"
+  },
+  "team/chris-tang.jpg": {
+   "role": "team photo, slide 2",
+   "source": "HexaEdge_McDonalds_ADB_Client_Presentation.pptx, slide 2 (team charter), ppt/media/image8.png (168x170 (named \"Christopher Tang\" in the PowerPoint)); matched to the name under it",
+   "size": [
+    320,
+    320
+   ],
+   "used_as": "square head-and-shoulders crop from 140 px of source, shown in a 146 px circle",
+   "issue": "low-resolution source; looks soft on large screens. Replace with a larger photo if available"
+  },
+  "team/sanika-satoskar.jpg": {
+   "role": "team photo, slide 2",
+   "source": "HexaEdge_McDonalds_ADB_Client_Presentation.pptx, slide 2 (team charter), ppt/media/image4.jpg (106x142); matched to the name under it",
+   "size": [
+    320,
+    320
+   ],
+   "used_as": "square head-and-shoulders crop from 106 px of source, shown in a 146 px circle",
+   "issue": "low-resolution source; looks soft on large screens. Replace with a larger photo if available"
+  },
+  "team/zixuan-ding.jpg": {
+   "role": "team photo, slide 2",
+   "source": "HexaEdge_McDonalds_ADB_Client_Presentation.pptx, slide 2 (team charter), ppt/media/image5.jpg (106x128); matched to the name under it",
+   "size": [
+    320,
+    320
+   ],
+   "used_as": "square head-and-shoulders crop from 90 px of source, shown in a 146 px circle",
+   "issue": "low-resolution source; looks soft on large screens. Replace with a larger photo if available"
+  }
+ },
+ "derived": {
+  "frames/": "first and last frame of each video (PNG full size, JPG for the deck)",
+  "quad.json": "laptop-screen corners in vid2 pixel coordinates (auto-detected). quad.js is the same data for file:// use",
+  "web/": "deck-sized copies of the images"
+ },
+ "video_layout_on_stage": "square videos are shown 900x900 centred on the 1600x900 stage with a soft ambient glow at the sides (cover-cropping would cut her head in vid1 and the screen edges in vid2)"
+}

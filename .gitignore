@@ -1,0 +1,15 @@
+# local only, not published
+.DS_Store
+node_modules/
+.impeccable/
+asset/
+reference/
+tools/
+Claude_Code_prompt_HexaEdge_deck.md
+# full-size originals; the deck uses the copies in assets/web/
+assets/img1_woman.png
+assets/img1_woman_cutout.png
+assets/img2_room.png
+assets/img3_standing.png
+assets/img4_seated.png
+assets/img5_screen.png

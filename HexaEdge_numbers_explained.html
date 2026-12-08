@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HexaEdge deck: where every number comes from</title>
+<style>
+@font-face{font-family:Sora;src:url(fonts/sora-latin-700-normal.woff2) format('woff2');font-weight:700}
+@font-face{font-family:Sora;src:url(fonts/sora-latin-600-normal.woff2) format('woff2');font-weight:600}
+@font-face{font-family:'DM Sans';src:url(fonts/dm-sans-latin-400-normal.woff2) format('woff2');font-weight:400}
+@font-face{font-family:'DM Sans';src:url(fonts/dm-sans-latin-500-normal.woff2) format('woff2');font-weight:500}
+@font-face{font-family:'DM Sans';src:url(fonts/dm-sans-latin-700-normal.woff2) format('woff2');font-weight:700}
+@font-face{font-family:'DM Sans';src:url(fonts/dm-sans-latin-400-italic.woff2) format('woff2');font-weight:400;font-style:italic}
+:root{
+  --ink:#0E1B4D;--body:#28355A;--muted:#56648A;--line:#D8E0F0;--soft:#EEF3FB;--paper:#FFFFFF;--bg:#F5F7FC;
+  --blue:#1A56C4;--teal:#08806C;--amber:#9A5B00;
+  --given:#E3ECFF;--measured:#E6F4EA;--calc:#FFF1DA;--inherited:#EFE7FB;--backtest:#DDF3EF;--custa:#FCE8EC;--proposal:#F0F1F4;--convention:#EAF0F6;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--body);font:400 17px/1.6 'DM Sans',system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:56px 40px 96px;background:var(--paper);min-height:100vh}
+h1,h2,h3{font-family:Sora,system-ui,sans-serif;color:var(--ink);letter-spacing:-.015em;line-height:1.2}
+h1{font-size:38px;margin:0 0 10px}
+h2{font-size:26px;margin:64px 0 14px;padding-top:28px;border-top:1px solid var(--line)}
+h3{font-size:19px;font-weight:600;margin:30px 0 8px}
+p{margin:0 0 12px}
+.lede{font-size:20px;color:var(--muted);margin-bottom:22px}
+.meta{font-size:15px;color:var(--muted)}
+a{color:var(--blue)}
+b,strong{color:var(--ink)}
+code{font:500 14px ui-monospace,Menlo,monospace;background:var(--soft);padding:1px 6px;border-radius:5px;color:var(--ink)}
+nav.toc{margin:28px 0 8px;padding:20px 24px;background:var(--soft);border-radius:14px}
+nav.toc h2{margin:0 0 8px;padding:0;border:0;font-size:16px}
+nav.toc ol{margin:0;padding-left:22px;columns:2;column-gap:36px;font-size:16px}
+nav.toc li{margin:3px 0;break-inside:avoid}
+table{width:100%;border-collapse:collapse;margin:12px 0 18px;font-size:16px}
+th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line)}
+th{font-weight:700;color:var(--ink);background:var(--soft);font-size:15px}
+td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.t{display:inline-block;font:700 12.5px/1 'DM Sans',sans-serif;padding:5px 9px;border-radius:999px;color:var(--ink);white-space:nowrap;vertical-align:1px}
+.t.given{background:var(--given)}.t.measured{background:var(--measured)}.t.calc{background:var(--calc)}.t.inherited{background:var(--inherited)}
+.t.backtest{background:var(--backtest)}.t.custa{background:var(--custa)}.t.proposal{background:var(--proposal)}.t.convention{background:var(--convention)}
+div.calc{margin:14px 0 18px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.calc .row{display:grid;grid-template-columns:44px 1fr 210px;gap:14px;padding:14px 18px;border-bottom:1px solid var(--line);align-items:baseline}
+.calc .row:last-child{border-bottom:0}
+.calc .row.result{background:var(--calc)}
+.calc .k{font:700 15px Sora,sans-serif;color:var(--muted)}
+.calc .what{color:var(--body)}
+.calc .what small{display:block;color:var(--muted);font-size:14.5px;margin-top:3px}
+.calc .val{font:700 18px Sora,sans-serif;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+.calc .val small{display:block;font:500 13.5px 'DM Sans',sans-serif;color:var(--muted);margin-top:3px}
+.note{margin:14px 0 18px;padding:14px 18px;border-radius:12px;background:var(--soft);font-size:16px}
+.note.warn{background:#FFF4E5}
+.note.rule{background:#E9F6F3}
+.note > b:first-child{display:block;margin-bottom:4px}
+.why{margin:10px 0 16px;padding:0;list-style:none}
+.why li{position:relative;padding-left:26px;margin:7px 0}
+.why li::before{content:"";position:absolute;left:4px;top:10px;width:9px;height:9px;border-radius:50%;background:var(--blue)}
+.why.caveat li::before{background:#C77B00}
+.say{font-style:italic;color:var(--ink)}
+.expected{color:var(--teal);font-weight:700}
+.money{color:var(--amber);font-weight:700}
+.tree{font-size:16px;margin:12px 0 18px;padding:14px 22px;background:var(--soft);border-radius:14px}
+.tree .line{display:flex;flex-wrap:wrap;align-items:center;gap:6px 2px;margin:6px 0}
+.tree .op{color:var(--muted);padding:0 6px}
+.tree .box{display:inline-flex;align-items:center;gap:8px;padding:4px 10px;border-radius:8px;background:#fff;border:1px solid var(--line);white-space:nowrap}
+.foot{margin-top:56px;font-size:14px;color:var(--muted)}
+@media print{
+  body{background:#fff;font-size:12.5pt}
+  main{max-width:none;padding:0}
+  h2{break-before:auto;break-after:avoid}
+  div.calc,.note,table,.tree{break-inside:avoid}
+  nav.toc{display:none}
+  a{color:inherit;text-decoration:none}
+}
+</style>
+</head>
+<body>
+<main>
+
+<h1>Where every number in the deck comes from</h1>
+<p class="lede">A guide for the HexaEdge team. For each figure: what it means, how it is calculated, where its inputs come from, and why we chose it.</p>
+<p class="meta">Covers the 14 main slides, the 5 appendix slides and the speaker notes in <code>index.html</code>. The single source of truth is section 3, "Number register", of <code>Claude_Code_prompt_HexaEdge_deck.md</code>. "L62" etc. are line numbers in that file. The slide-by-slide check list is <code>numbers.md</code>. Nothing here is a new estimate: where we show exact arithmetic, it is only to show where a rounded figure comes from. On stage, always say the rounded figure.</p>
+
+<nav class="toc">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#types">The eight kinds of numbers</a></li>
+    <li><a href="#headline">The headline: about $186M a year</a></li>
+    <li><a href="#others">Everyone else, the total and the share</a></li>
+    <li><a href="#sensitivity">What if the lift is smaller (the slider)</a></li>
+    <li><a href="#sample">The 2022 sizing sample: who the top 15% are</a></li>
+    <li><a href="#rules">The four questions and how stable the groups are</a></li>
+    <li><a href="#backtest">The buy-again test: 0.36% vs 3.33%</a></li>
+    <li><a href="#customera">Customer A</a></li>
+    <li><a href="#plan">Website, plan and test numbers</a></li>
+    <li><a href="#scope">Data scope, years and team credentials</a></li>
+    <li><a href="#dots">The dot field</a></li>
+    <li><a href="#notused">Numbers we deliberately do not use</a></li>
+    <li><a href="#say">How to say the numbers</a></li>
+    <li><a href="#quick">Quick reference, slide by slide</a></li>
+  </ol>
+</nav>
+
+<!-- ======================================================= -->
+<h2 id="types">1. The eight kinds of numbers</h2>
+<p>Every number in the deck belongs to one of these kinds. The kind decides how we are allowed to describe it. Most mistakes in Q&amp;A come from mixing them up, for example calling an assumption a result.</p>
+<table>
+  <thead><tr><th style="width:20%">Kind</th><th>What it is</th><th style="width:28%">Examples in the deck</th><th style="width:22%">How to describe it</th></tr></thead>
+  <tbody>
+    <tr><td><span class="t given">Assignment given</span></td><td>Handed to us in the brief. We did not estimate these and cannot defend them as our findings (L62).</td><td>1,000,000 customers; top 15% = 150,000; +20% lift; the other 850,000; +3% to +5%</td><td>"the assumed lift", "expected, not measured"</td></tr>
+    <tr><td><span class="t measured">Measured, 2022 sample</span></td><td>Counted in our 2022 sizing analysis of the client's sales data (L64-L66).</td><td>4,856 customers; 728; 76 order days; $6,193; $1,429; 43%</td><td>"in 2022", "in your data"</td></tr>
+    <tr><td><span class="t calc">Calculated</span></td><td>Arithmetic on the two kinds above (L67-L70). Only as good as its inputs.</td><td>$929M; $186M; $1,240; $1.2B; $36M to $61M; $222M to $247M; 75% to 84%</td><td>"expected, not measured"; "incremental sales, not profit"</td></tr>
+    <tr><td><span class="t inherited">Inherited from Part 1</span></td><td>Measured earlier on past data, in Part 1 of the project (L73-L76, L83). We did not recompute these.</td><td>the four questions and their cut-offs; 61%, 31%, 97%; "about 2 seconds"</td><td>"measured on past data"</td></tr>
+    <tr><td><span class="t backtest">Test on past purchases</span></td><td>Backtest: lists built from older purchases, checked against later ones (L78).</td><td>0.36%; 3.33%; about 9× (9.29); 10.6×; 1.15×</td><td>"test on past purchases, not a sales result"</td></tr>
+    <tr><td><span class="t custa">Customer A</span></td><td>Facts about one real, anonymised customer (L80).</td><td>118 order days; $6,279; 13 / 11 / 9 / 8 / 8</td><td>"a real customer from your data, anonymised"</td></tr>
+    <tr><td><span class="t proposal">Proposal</span></td><td>Plan values we suggest. Not data. All "to confirm" (L85).</td><td>weeks 0, 2, 6, 8, 20; 75,000 + 75,000; week 4 and week 12; 30-minute walkthrough</td><td>"we propose", "to confirm with your team"</td></tr>
+    <tr><td><span class="t convention">Deck convention</span></td><td>A drawing choice, not a finding (L108).</td><td>200 dots, each dot = 5,000 customers</td><td>"each dot is 5,000 customers"</td></tr>
+  </tbody>
+</table>
+
+<!-- ======================================================= -->
+<h2 id="headline">2. The headline: about <span class="money">$186M</span> a year</h2>
+<p>Shown on slides 1, 3, 4 (sales chart), 9 and 17. It is the extra yearly sales we <span class="expected">expect</span> if the 150,000 most engaged customers get personal buy-again lists and their sales rise by the assumed 20%.</p>
+
+<div class="tree">
+  <div class="line"><span class="box">1,000,000 customers <span class="t given">given</span></span><span class="op">×</span><span class="box">15% <span class="t given">given</span></span><span class="op">=</span><span class="box">150,000 customers</span></div>
+  <div class="line"><span class="box">150,000</span><span class="op">×</span><span class="box">$6,193 average 2022 spend <span class="t measured">measured</span></span><span class="op">=</span><span class="box">about $929M today <span class="t calc">calc</span></span></div>
+  <div class="line"><span class="box">about $929M</span><span class="op">×</span><span class="box">+20% lift <span class="t given">given</span></span><span class="op">=</span><span class="box"><b>about $186M extra a year</b> <span class="t calc">calc</span></span></div>
+</div>
+
+<div class="calc">
+  <div class="row"><span class="k">1</span><span class="what"><b>How many customers.</b> The business has 1,000,000 customers. The brief tells us to start with the top 15%.<small>Both are assignment givens (L62). 1,000,000 × 15% = 150,000.</small></span><span class="val">150,000<small>customers</small></span></div>
+  <div class="row"><span class="k">2</span><span class="what"><b>What one of them spends today.</b> In our 2022 sample, the 728 customers in the top 15% spent $6,193 each on average in 2022.<small>Measured (L66). See section 5 for how the 728 were chosen.</small></span><span class="val">$6,193<small>per customer, 2022</small></span></div>
+  <div class="row"><span class="k">3</span><span class="what"><b>Today's yearly sales from the top 15%.</b> We scale the sample average up to the full 150,000.<small>150,000 × $6,193 = $928,950,000, i.e. $928.95M (L67). This is the solid blue "Today" bar on slide 4.</small></span><span class="val">about $929M<small>a year, today</small></span></div>
+  <div class="row"><span class="k">4</span><span class="what"><b>The assumed lift.</b> The brief assumes sales in this group rise 20% with personal buy-again lists.<small>Assignment given (L62). We did not estimate it. The 12-week test on slide 13 is how it gets checked.</small></span><span class="val">+20%<small>expected</small></span></div>
+  <div class="row result"><span class="k">=</span><span class="what"><b>Extra sales a year.</b> $928.95M × 20% = $185.79M.<small>Rounded to "about $186M" (L67). This is the dashed teal block on slide 4.</small></span><span class="val">about $186M<small>a year, expected</small></span></div>
+  <div class="row"><span class="k">÷</span><span class="what"><b>Per customer.</b> $6,193 × 20% = $1,238.60, or equally $185.79M ÷ 150,000.<small>Rounded to "about $1,240" (L67). Shown on slide 9.</small></span><span class="val">about $1,240<small>per customer a year</small></span></div>
+</div>
+
+<div class="note"><b>The "928.95 × lift" shortcut</b>928.95 is step 3 in millions of dollars. Any lift L gives the top-15% extra as 928.95 × L, in $M. At 20%: 928.95 × 0.20 = 185.79. This is the formula in the slide 9 footnote and on appendix 17, and it is what the slider uses (L70).</div>
+
+<h3>Why these inputs</h3>
+<ul class="why">
+  <li><b>150,000 and +20% are not our choices.</b> The brief sets the first step at the most engaged 15% and assumes +20% for them. We say so every time: "the assumed lift".</li>
+  <li><b>$6,193 is real spend.</b> It is what the most engaged customers actually spent in the latest year we kept after cleaning (2022). It is the most direct basis for "what is 20% more worth".</li>
+  <li><b>We scale up because the data is a sample.</b> The data covers 4,856 active customers in 2022. The business has 1,000,000. Multiplying a per-customer average by the real customer count is the simplest honest scale-up.</li>
+</ul>
+<h3>What it is not, and the caveats (L71)</h3>
+<ul class="why caveat">
+  <li><b>Not profit.</b> It is incremental sales. Discount costs and build or implementation costs are not included.</li>
+  <li><b>Not measured.</b> Nothing has been launched. Always "expected, not measured".</li>
+  <li><b>The sample must be representative.</b> Scaling a 2022 sample average to 1,000,000 customers assumes the sample looks like the whole customer base.</li>
+  <li><b>Chosen and measured in the same year.</b> The top 15% were picked by their 2022 order days and their 2022 spend was measured. A group picked in advance may spend a bit less. The planned check, picking on 2021 and measuring 2022, is still open: <i>[result to add]</i> (appendix 19).</li>
+  <li><b>Customers with no 2022 purchase are not in the denominator</b> of the averages.</li>
+</ul>
+
+<!-- ======================================================= -->
+<h2 id="others">3. Everyone else, the total and the share</h2>
+<p>Shown on slide 9 and appendix 17. The brief assumes the other 850,000 customers would get +3% to +5% if they also got personal lists. We show this to explain why we start with the top 15%, not to propose rolling out to everyone now.</p>
+
+<div class="calc">
+  <div class="row"><span class="k">1</span><span class="what"><b>How many.</b> 1,000,000 − 150,000.<small>Assignment given (L62).</small></span><span class="val">850,000<small>customers</small></span></div>
+  <div class="row"><span class="k">2</span><span class="what"><b>What one of them spends.</b> Average 2022 spend of everyone in the sample outside the top 15%, i.e. the other 4,128 customers (4,856 − 728).<small>Measured (L66).</small></span><span class="val">$1,429<small>per customer, 2022</small></span></div>
+  <div class="row"><span class="k">3</span><span class="what"><b>Their yearly sales today.</b> 850,000 × $1,429 = $1,214,650,000.<small>Rounded to "about $1.2B" (L68).</small></span><span class="val">about $1.2B<small>a year</small></span></div>
+  <div class="row result"><span class="k">=</span><span class="what"><b>Extra at +3% to +5%.</b> $1,214.65M × 3% = $36.44M; × 5% = $60.73M.<small>Rounded to "$36M to $61M" (L68).</small></span><span class="val">$36M to $61M<small>a year, expected</small></span></div>
+  <div class="row"><span class="k">÷</span><span class="what"><b>Per customer.</b> $1,429 × 3% = $42.87; × 5% = $71.45.<small>Rounded to "$43 to $71" (L68).</small></span><span class="val">$43 to $71<small>per customer a year</small></span></div>
+</div>
+
+<h3>The total (L69)</h3>
+<p>Top 15% plus everyone else: $186M + $36M = <b>$222M</b> (others at +3%) and $186M + $61M = <b>$247M</b> (others at +5%). Exact: $185.79M + $36.44M = $222.23M, and $185.79M + $60.73M = $246.52M. This is the "With everyone else (+3% to +5%)" line on the slider and in the appendix 17 table.</p>
+
+<h3>"75% to 84% of the gain" (L69)</h3>
+<p>The top 15%'s share of the total extra. It is a range because the others' lift is a range:</p>
+<table>
+  <thead><tr><th>If everyone else gets</th><th>Calculation</th><th class="num">Top 15% share</th></tr></thead>
+  <tbody>
+    <tr><td>+5% (the others add the most)</td><td>$185.79M ÷ $246.52M</td><td class="num"><b>75%</b></td></tr>
+    <tr><td>+3% (the others add the least)</td><td>$185.79M ÷ $222.23M</td><td class="num"><b>84%</b></td></tr>
+  </tbody>
+</table>
+<p>The low end goes with +5% because the bigger the others' gain, the smaller the top group's share. Slide 9's title rounds this to "about three quarters of the value". Both numbers assume the top group gets +20%.</p>
+
+<h3>Per customer: about 17× to 29× (L69, not on the slides)</h3>
+<p>$1,240 against $71 is about 17×; against $43 it is about 29× (exact: $1,238.60 ÷ $71.45 = 17.3; $1,238.60 ÷ $42.87 = 28.9). This is in the register, so it is safe to say in Q&amp;A, but it is not on any slide. The slides show the two per-customer figures side by side instead.</p>
+
+<h3>Why we show this</h3>
+<ul class="why">
+  <li>It is the reason for the beachhead. Each top-15% customer is worth $1,240 of extra sales a year against $43 to $71 for everyone else, so a small, safe first step captures most of the value.</li>
+  <li>It answers the CMO's question "why not everyone?" with numbers from the same method, not with opinion.</li>
+</ul>
+
+<!-- ======================================================= -->
+<h2 id="sensitivity">4. What if the lift is smaller (the slider)</h2>
+<p>Slide 9 has a slider with three stops: 10%, 15% and 20%. Appendix 17 shows the same as a table (L70). It answers the doubt "what if 20% is too optimistic?"</p>
+<table>
+  <thead><tr><th>Lift for the top 15%</th><th>Top 15% only (928.95 × lift)</th><th class="num">Shown as</th><th class="num">With everyone else (+3% to +5%)</th></tr></thead>
+  <tbody>
+    <tr><td>10% (half the assumption)</td><td>928.95 × 0.10 = 92.9</td><td class="num">about $93M</td><td class="num">$129M to $154M</td></tr>
+    <tr><td>15%</td><td>928.95 × 0.15 = 139.3</td><td class="num">about $139M</td><td class="num">$175M to $200M</td></tr>
+    <tr><td>20% (the assumption)</td><td>928.95 × 0.20 = 185.8</td><td class="num">about $186M</td><td class="num">$222M to $247M</td></tr>
+  </tbody>
+</table>
+<div class="note warn"><b>How the totals are added, and one rounding detail</b>Each total adds the top-15% figure to the others' $36M or $61M, using the rounded parts: $93M + $36M = $129M, $93M + $61M = $154M, $139M + $36M = $175M, $139M + $61M = $200M. With exact parts, $139.34M + $36.44M = $175.78M, which would round to $176M. The deck keeps the register's $175M because the rule is "use only the register numbers, do not round differently". If anyone asks, the honest answer is "about $175M to $200M".</div>
+<ul class="why">
+  <li><b>Why only three stops:</b> the register gives values only for 10%, 15% and 20%, so the slider snaps to those three. It never shows a number we cannot source.</li>
+  <li><b>The message:</b> even at half the assumed lift, the top 15% alone still add about $93M a year (appendix 17's title).</li>
+  <li><b>What stays fixed:</b> the per-customer values and the 75% to 84% share on slide 9 are calculated at +20%. The slide says so in a small note when the slider moves.</li>
+</ul>
+
+<!-- ======================================================= -->
+<h2 id="sample">5. The 2022 sizing sample: who the top 15% are</h2>
+<p>Shown on slide 5, the slide 2 and 5 footnotes, and appendix 19. Every per-customer average in the deck comes from here (L64-L66).</p>
+
+<table>
+  <thead><tr><th style="width:30%">Number</th><th>What it is</th><th style="width:16%">Kind</th></tr></thead>
+  <tbody>
+    <tr><td><b>4,856</b> customers</td><td>Customers active in 2022, i.e. with at least one purchase that year, after removing gift card reloads and 20 bulk accounts.</td><td><span class="t measured">measured</span></td></tr>
+    <tr><td><b>728</b> customers</td><td>The top 15% of those 4,856, ranked by number of order days in 2022. 15% × 4,856 = 728.4, so 728.</td><td><span class="t measured">measured</span></td></tr>
+    <tr><td><b>76 or more</b> order days</td><td>The cut-off: the 728th customer has 76 order days. 365 ÷ 76 = 4.8, hence "about one order every 5 days".</td><td><span class="t measured">measured</span></td></tr>
+    <tr><td><b>$6,193</b></td><td>Average 2022 spend of the 728.</td><td><span class="t measured">measured</span></td></tr>
+    <tr><td><b>$1,429</b></td><td>Average 2022 spend of the other 4,128.</td><td><span class="t measured">measured</span></td></tr>
+    <tr><td><b>43%</b> of 2022 sales</td><td>The 728's share of all 2022 sales in the sample. The register gives 43.3%; the brief says to show "43%".</td><td><span class="t measured">measured</span></td></tr>
+  </tbody>
+</table>
+
+<div class="note"><b>Check: the 43.3% follows from the two averages</b>728 × $6,193 = $4,508,504 (top 15%). 4,128 × $1,429 = $5,898,912 (everyone else). Total $10,407,416. Share: $4,508,504 ÷ $10,407,416 = 43.3%. So the three slide 5 numbers are consistent with each other.</div>
+
+<h3>Words to get right</h3>
+<ul class="why">
+  <li><b>Order day.</b> The data has no order ID, so one order = one customer on one day (appendix 15). "Order days" is the number of different days a customer bought something.</li>
+  <li><b>Active in 2022.</b> At least one purchase in 2022. Customers with no 2022 purchase are not in the 4,856.</li>
+</ul>
+
+<h3>Why we chose it this way</h3>
+<ul class="why">
+  <li><b>Why 2022.</b> It is the most recent year kept after cleaning (rows dated 2023 or later were dropped, appendix 15), so it is the closest picture of today.</li>
+  <li><b>Why rank by order days and not by spend.</b> Buy-again lists help people who come back often. Frequency is exactly that. Ranking by spend could pick someone who made one large purchase and rarely returns. The backtest agrees: the gain from personal lists is largest in the most engaged group (about 10.6×, section 7).</li>
+  <li><b>Why remove gift card reloads.</b> A reload is not a product anyone would "buy again" from a list, and large reloads would distort average spend.</li>
+  <li><b>Why set aside the 20 bulk accounts.</b> In these accounts more than 20% of lines have a quantity above 20 (appendix 15). They buy unlike the household customers this proposal is for, and would pull the averages up.</li>
+  <li><b>Why "see the average page".</b> Today every customer sees the same best-seller page. That is our assumption about today's site, to be confirmed with the client's team.</li>
+</ul>
+
+<!-- ======================================================= -->
+<h2 id="rules">6. The four questions and how stable the groups are</h2>
+<p>Shown on slide 6, appendix 16, and as the "four thresholds" on slide 10. These rules come from Part 1 of the project (L73-L76). We did not refit them.</p>
+
+<h3>The four questions, in order (L76)</h3>
+<p>The rules look only at each customer's last 12 months of orders. The first "yes" decides the group:</p>
+<table>
+  <thead><tr><th style="width:6%">#</th><th>Question</th><th style="width:22%">If yes</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>First order in the last 12 months, or none yet?</td><td>New</td></tr>
+    <tr><td>2</td><td>No orders in the last 12 months?</td><td>Lapsed</td></tr>
+    <tr><td>3</td><td>More than <b>3.3 orders per month</b>?</td><td>Most engaged</td></tr>
+    <tr><td>4</td><td>Ordered in at least <b>7 of the last 12 months</b>?</td><td>Regulars</td></tr>
+    <tr><td></td><td>None of the above</td><td>Occasional</td></tr>
+  </tbody>
+</table>
+<p>The rules were fitted on 2018-2020 and applied unchanged to 2022 (L75). Their cut-offs, such as 3.3 orders per month and 7 of 12 months, are the "four thresholds to maintain, reviewed yearly" on slide 10 (L83).</p>
+
+<div class="note warn"><b>Two different "top" groups: never mix them</b>(a) The rules' <b>most engaged</b> group: more than 3.3 orders a month in the last 12 months. This is what the monthly job writes into the segment field. It is an older cut from Part 1. (b) The <b>top 15% by order days</b>: 728 customers with 76 or more order days in 2022. This is what we used to size the value. The brief is explicit (L55): do not claim the four rules produce exactly the top 15%. On slide 6 the footnote says the top 15% are chosen by order days.</div>
+
+<h3>Stability: 61%, 31%, 97% (L75)</h3>
+<table>
+  <thead><tr><th style="width:18%">Number</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><b>61%</b></td><td>Customers in the same group two years later (2020 to 2022).</td></tr>
+    <tr><td><b>31%</b></td><td>Part 1's "by chance" baseline: how often customers would land in the same group if group membership two years later were unrelated to today's. We inherited it and did not recompute it.</td></tr>
+    <tr><td><b>97%</b></td><td>Customers in the same group or a neighbouring group two years later.</td></tr>
+  </tbody>
+</table>
+<ul class="why">
+  <li><b>Why it matters.</b> The monthly job relabels customers every month. If labels jumped around, offers aimed at a group would not fit next month. 61% staying put, against 31% by chance, and 97% within one step, show the groups mean something over time.</li>
+  <li><b>Why "fitted on 2018-2020, applied unchanged to 2022".</b> It proves the rules work on years they were not built on. That is the "two years of data they had never seen" credential on slide 2.</li>
+  <li><b>The heatmap.</b> Appendix 16 shows only the three numbers unless <code>assets/stability.png</code> is added. We do not invent matrix cells.</li>
+</ul>
+
+<!-- ======================================================= -->
+<h2 id="backtest">7. The buy-again test: 0.36% vs 3.33%</h2>
+<p>Shown on slide 4 (the meter) and slide 8. This is the only "before vs after" evidence we have. It is <b>a test on past purchases, not a sales result</b> (L78).</p>
+
+<h3>How the test works</h3>
+<div class="calc">
+  <div class="row"><span class="k">1</span><span class="what"><b>Build lists from old purchases.</b> For each customer, a list built from their 2018-2020 purchases.<small>Two kinds of list, both 10 items long (equal sizes keep it fair).</small></span><span class="val">2018-2020<small>lists built</small></span></div>
+  <div class="row"><span class="k">2</span><span class="what"><b>Check against later purchases.</b> Take what they actually bought in 2021-2022.<small>Gift cards and unknown products excluded.</small></span><span class="val">2021-2022<small>tested</small></span></div>
+  <div class="row"><span class="k">3</span><span class="what"><b>Score.</b> The share of those later purchases whose product was on the list: "is what she buys next already on the list?"</span><span class="val">hit rate<small>share of purchases</small></span></div>
+</div>
+<table>
+  <thead><tr><th>List</th><th>How it is made</th><th class="num">Hit rate</th></tr></thead>
+  <tbody>
+    <tr><td>Best-seller list</td><td>The 10 site-wide best-sellers, the same for everyone</td><td class="num"><b>0.36%</b></td></tr>
+    <tr><td>Her own list</td><td>Each customer's own top 10 products. Topped up from their group's list if they had fewer than 10.</td><td class="num"><b>3.33%</b></td></tr>
+  </tbody>
+</table>
+<p><b>"About 9×"</b>: the register's ratio is 9.29, computed from the unrounded hit rates. With the rounded rates, 3.33 ÷ 0.36 = 9.25. Either way it is "about 9 times". On the slide 4 meter the two bars are drawn to scale: bar 1 is 0.36 ÷ 3.33 = 10.8% of bar 2's length.</p>
+
+<h3>By group, and the segment-only test (L78)</h3>
+<table>
+  <thead><tr><th>Group</th><th class="num">Own list vs best-sellers</th></tr></thead>
+  <tbody>
+    <tr><td>Most engaged</td><td class="num">about 10.6×</td></tr>
+    <tr><td>Regulars</td><td class="num">8.0×</td></tr>
+    <tr><td>New</td><td class="num">3.6×</td></tr>
+    <tr><td>Occasional</td><td class="num">2.9×</td></tr>
+    <tr><td>Lapsed</td><td class="num">1.6×</td></tr>
+    <tr><td>Segment-only lists (one list per group, not per customer)</td><td class="num">1.15×</td></tr>
+  </tbody>
+</table>
+<ul class="why">
+  <li><b>Why this supports the top 15%.</b> The gain is biggest for the most engaged (about 10.6×) and smallest for Lapsed (1.6×). Personal lists pay off most where people reorder most.</li>
+  <li><b>Why it has to be personal.</b> A list per group barely beats best-sellers (1.15×). The value is each customer's own history, which is why the monthly job writes a buy-again list per customer, not per segment.</li>
+  <li><b>Why a backtest at all.</b> There is no "after" data: nothing has been launched. Looking backwards is the only evidence available today. It shows the list is relevant, not how much more people will spend. The 12-week test answers that.</li>
+</ul>
+<p class="note warn"><b>Do not say</b>"Customer A bought X times, so her repurchase rate rose" (L56). There is no after-data for her or anyone.</p>
+
+<!-- ======================================================= -->
+<h2 id="customera">8. Customer A</h2>
+<p>Slide 4 (the centerpiece), slide 14 and appendix 18. She is a real customer from the data, anonymised, ID withheld, shown as an illustration. No name, no age, no job (L51, L80).</p>
+<table>
+  <thead><tr><th style="width:32%">Number</th><th>Meaning and why it is there</th></tr></thead>
+  <tbody>
+    <tr><td><b>118</b> order days in 2022</td><td>365 ÷ 118 = 3.1, hence "about every 3 days" in the notes. 118 is well above the 76 cut-off, so she is clearly in the top 15%.</td></tr>
+    <tr><td><b>$6,279</b> spent in 2022</td><td>Close to the top-15% average of $6,193, so she is a fair example of the group, not an extreme one.</td></tr>
+    <tr><td><b>13× / 11× / 9× / 8× / 8×</b> bought</td><td>Her five most-bought products before 2022, counted by product code: Vet's Best Aches + Pains (13), Vet's Best Seasonal Allergy soft chews (11), GNC protein shake (9), Pogi's dog grooming wipes (8), Purina Pro Plan dry dog food (8). These are the tiles after the flip.</td></tr>
+    <tr><td>Hip &amp; Joint also reaches <b>13</b></td><td>Grouped by product name instead of code, Vet's Best Hip &amp; Joint also has 13, because the same product sits under several codes (appendix 18 footnote).</td></tr>
+  </tbody>
+</table>
+<p><b>Today's page on slide 4</b> shows the five site-wide best-sellers of 2022, by line items (L81): Dole Bananas 2 lb bag, Amazon Basics AAA 36-pack, Amazon Basics AA 48-pack, Bananas one bunch, Echo Dot 3rd gen. The page itself is an illustrative mock-up, and "today's page" is our assumption, to be confirmed with the client's team. The drawings are generic, with no brand logos.</p>
+<div class="note"><b>Notes-only figures (L80)</b>In 2022 she made 321 purchase lines. 12 of them were on her own top 10 and 1 was on the site-wide top 5. The lists are different sizes (10 vs 5), so do not present this as a like-for-like comparison. It may be spoken ("only one of her 321 purchase lines in 2022 was one of today's five best-sellers") but is not on any slide.</div>
+<ul class="why">
+  <li><b>Why one customer.</b> Executives remember a person better than a percentage. Every number about her is real, and the "after" evidence on her slide is the all-customer backtest (0.36% vs 3.33%), clearly labelled.</li>
+  <li><b>Why "before 2022" for her items.</b> Her list is built from history before the year we show, the same idea as the backtest: build from the past, look at what comes next.</li>
+</ul>
+
+<!-- ======================================================= -->
+<h2 id="plan">9. Website, plan and test numbers</h2>
+<p>Slides 10 to 13. These are design facts and proposals, not data. Every timing and owner is "to confirm" (L83, L85).</p>
+<table>
+  <thead><tr><th style="width:30%">Number</th><th>Meaning</th><th style="width:16%">Kind</th></tr></thead>
+  <tbody>
+    <tr><td>one monthly job</td><td>A batch job once a month: reads purchase history, builds each customer's last-12-month view, applies the four questions, writes the fields.</td><td><span class="t convention">design</span></td></tr>
+    <tr><td>two fields</td><td>Per customer: the segment and the buy-again list. Checkout and email only read them. No model runs at checkout.</td><td><span class="t convention">design</span></td></tr>
+    <tr><td>her top 10 items</td><td>The buy-again list has 10 items, the same size as in the backtest.</td><td><span class="t backtest">backtest</span></td></tr>
+    <tr><td>four thresholds, reviewed yearly</td><td>The cut-offs used by the four questions (section 6).</td><td><span class="t inherited">inherited</span></td></tr>
+    <tr><td>about 2 seconds for 5,046 customers</td><td>Part 1's speed figure on a laptop. Inherited and <b>not re-checked</b>. Use only in the notes, only if asked, and say it is unverified. 5,046 is Part 1's customer count, not the 4,856 in our 2022 sample.</td><td><span class="t inherited">inherited</span></td></tr>
+    <tr><td>six rules</td><td>Slide 11's list of rules against creepiness. The frequency limit and the sensitive-category list are <i>[to confirm]</i>.</td><td><span class="t proposal">proposal</span></td></tr>
+    <tr><td>about 20 weeks: weeks 0, 2, 6, 8, 20</td><td>0-2 agree offers and confirm fields; 2-6 design offers and emails, build fields and pages; 6-8 soft launch to a small slice; 8-20 the 12-week measured rollout; review at week 20.</td><td><span class="t proposal">proposal</span></td></tr>
+    <tr><td>30-minute walkthrough</td><td>Part of the training column on slide 12, next to a one-page guide.</td><td><span class="t proposal">proposal</span></td></tr>
+    <tr><td>12-week test; 75,000 + 75,000</td><td>The 150,000 split at random in half: 75,000 keep today's page, 75,000 get the new page.</td><td><span class="t proposal">proposal</span></td></tr>
+    <tr><td>week 4 review; week 12 decision</td><td>Main measure: spend per customer. Guardrails: discount cost, checkout speed, unsubscribes. If spend per customer is clearly higher, roll out to all 150,000, then decide on the other 850,000.</td><td><span class="t proposal">proposal</span></td></tr>
+  </tbody>
+</table>
+<ul class="why">
+  <li><b>Why a random split.</b> It is the only way to measure the lift itself. The +20% is an assumption and the backtest only shows relevance. Two equal random halves seeing different pages, over the same weeks, turn "expected" into "measured".</li>
+  <li><b>Why 12 weeks with a week 4 review.</b> Long enough to see repeat purchases from customers who order about every 5 days; the week 4 review catches problems early (proposal, to confirm).</li>
+</ul>
+
+<!-- ======================================================= -->
+<h2 id="scope">10. Data scope, years and team credentials</h2>
+<table>
+  <thead><tr><th style="width:32%">Number</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td>about <b>1.8 million</b> order lines</td><td>Team credential (L87): the size of the sales data we worked through.</td></tr>
+    <tr><td>about <b>4,900</b> customers, five years</td><td>Team credential (L87): customers in the five-year data.</td></tr>
+    <tr><td>two years they had never seen</td><td>The rules were fitted on 2018-2020 and checked on later years (section 6).</td></tr>
+  </tbody>
+</table>
+<div class="note warn"><b>Three customer counts. Do not mix them up</b><b style="display:inline">about 4,900</b>: all customers in the five years of data (slide 2 credential). <b style="display:inline">4,856</b>: customers active in 2022 after exclusions, the base for every average (slide 5). <b style="display:inline">5,046</b>: Part 1's count in the inherited speed figure, notes only and not re-checked.</div>
+<h3>Which years are used for what</h3>
+<table>
+  <thead><tr><th style="width:24%">Years</th><th>Used for</th></tr></thead>
+  <tbody>
+    <tr><td>2018-2020</td><td>The four rules were fitted on these years. The buy-again lists in the backtest were built from these purchases.</td></tr>
+    <tr><td>2021-2022</td><td>The backtest checked the lists against these purchases.</td></tr>
+    <tr><td>2020 → 2022</td><td>Stability: same group two years later (61%, 97%).</td></tr>
+    <tr><td>2022</td><td>The sizing sample: 4,856 customers, the top 15%, all averages. Customer A's 118 days and $6,279.</td></tr>
+    <tr><td>before 2022</td><td>Customer A's five most-bought products.</td></tr>
+    <tr><td>2023 or later</td><td>Dropped in cleaning.</td></tr>
+  </tbody>
+</table>
+<h3>Cleaning steps (appendix 15, L184)</h3>
+<ul class="why">
+  <li>No order ID in the data: an order = one customer on one day.</li>
+  <li>Gift card reloads excluded.</li>
+  <li>20 bulk accounts set aside: more than 20% of their lines have quantity above 20.</li>
+  <li>Some product categories are missing. About 26,889 product codes map to more than one product name (appendix 18, L187), hence the proposed matching rule "match by product code, show the most common name" <i>[to confirm]</i>.</li>
+  <li>Rows dated 2023 or later dropped.</li>
+  <li>About 0.6% exact duplicate rows kept.</li>
+  <li>Prices under $1 are legitimate and kept.</li>
+</ul>
+
+<!-- ======================================================= -->
+<h2 id="dots">11. The dot field</h2>
+<p>A drawing convention (L108), shown on slides 1, 3, 5, 9 and 13. It is a picture of the assignment givens, not a new finding.</p>
+<table>
+  <thead><tr><th>Dots</th><th>Customers</th><th>Where</th></tr></thead>
+  <tbody>
+    <tr><td>200 dots, 1 dot = 5,000 customers</td><td>1,000,000</td><td>slide 3 legend: "Each dot = 5,000 customers"</td></tr>
+    <tr><td>30 teal dots</td><td>150,000 (the top 15%)</td><td>slides 1, 3, 5, 9, 13</td></tr>
+    <tr><td>170 grey dots</td><td>850,000 (everyone else)</td><td>slides 3, 9</td></tr>
+    <tr><td>2 groups of 15 teal dots</td><td>75,000 each (the test split)</td><td>slide 13</td></tr>
+  </tbody>
+</table>
+<p>Teal in the deck always means "the top 15%" or "expected lift". Amber is used only for headline dollar figures.</p>
+
+<!-- ======================================================= -->
+<h2 id="notused">12. Numbers we deliberately do not use</h2>
+<ul class="why caveat">
+  <li><b>Part 1's "Champions" share figures</b> (share of customers and share of spend). The brief forbids them everywhere (L55). Say "most engaged" or "the top 15%", never "Champions".</li>
+  <li><b>Profit, margins, costs.</b> We have none. Everything is incremental sales, with discount and implementation costs not included.</li>
+  <li><b>Any number not in the register.</b> If it cannot be traced to section 3, it does not go on a slide (L57). This includes new ratios made from register numbers.</li>
+  <li><b>17× to 29× per customer.</b> In the register but not on the slides. Fine for Q&amp;A (section 3).</li>
+  <li><b>321 / 12 / 1</b> for Customer A. Notes only, with the list-size caveat (section 8).</li>
+  <li><b>About 2 seconds for 5,046 customers.</b> Only if asked, and always "inherited, not re-checked" (section 9).</li>
+</ul>
+
+<!-- ======================================================= -->
+<h2 id="say">13. How to say the numbers</h2>
+<table>
+  <thead><tr><th style="width:34%">When the number is…</th><th>Say</th></tr></thead>
+  <tbody>
+    <tr><td>expected (the lift, $186M, $36M to $61M, totals, slider values)</td><td class="say">"about 186 million a year, expected, not measured"</td></tr>
+    <tr><td>from the backtest (0.36%, 3.33%, about 9×)</td><td class="say">"a test on past purchases, not a sales result"</td></tr>
+    <tr><td>money</td><td class="say">"incremental sales, not profit; discount and build costs not included"</td></tr>
+    <tr><td>an assignment given (+20%, +3% to +5%, 15%)</td><td class="say">"the assumed lift for this group"</td></tr>
+    <tr><td>a proposal (timeline, split, owners)</td><td class="say">"we propose…, to confirm with your team"</td></tr>
+    <tr><td>today's checkout page</td><td class="say">"our assumption, to be confirmed with your team"</td></tr>
+    <tr><td>rounded</td><td class="say">"about $186M", "about 9 times", "43%" (never 43.3% on stage)</td></tr>
+  </tbody>
+</table>
+<p>Spoken roundings already in the speaker notes: "about $6,200 a year against $1,400" for $6,193 and $1,429 (slide 5), "about every five days" (76 order days), "about every three days" (Customer A).</p>
+
+<!-- ======================================================= -->
+<h2 id="quick">14. Quick reference, slide by slide</h2>
+<table>
+  <thead><tr><th style="width:8%">Slide</th><th>Number</th><th style="width:20%">Kind</th><th style="width:14%">Section</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>top 15%; about $186M a year; +20% and 150,000 (footnote); December 2026</td><td><span class="t given">given</span> <span class="t calc">calc</span></td><td><a href="#headline">2</a></td></tr>
+    <tr><td>2</td><td>about 1.8 million order lines; about 4,900 customers; two years never seen; 2018-2020, 2022</td><td><span class="t measured">credential</span></td><td><a href="#scope">10</a></td></tr>
+    <tr><td>3</td><td>150,000; +20% expected; about $186M; 850,000; 200 dots, 1 dot = 5,000</td><td><span class="t given">given</span> <span class="t calc">calc</span> <span class="t convention">dots</span></td><td><a href="#headline">2</a>, <a href="#dots">11</a></td></tr>
+    <tr><td>4</td><td>118 days; $6,279; 13 / 11 / 9 / 8 / 8; 0.36%; 3.33%; about 9×; $929M today; +$186M expected; 150,000 × $6,193 × 20%</td><td><span class="t custa">Customer A</span> <span class="t backtest">backtest</span> <span class="t calc">calc</span></td><td><a href="#customera">8</a>, <a href="#backtest">7</a>, <a href="#headline">2</a></td></tr>
+    <tr><td>5</td><td>43%; $6,193 vs $1,429; 76 or more order days, about every 5 days; 4,856; 728; 20 bulk accounts</td><td><span class="t measured">measured</span></td><td><a href="#sample">5</a></td></tr>
+    <tr><td>6</td><td>last 12 months; four questions; 3.3 orders per month; 7 of 12 months; 61% (31% by chance); 97%; 2018-2020, 2022; 76 order days</td><td><span class="t inherited">inherited</span></td><td><a href="#rules">6</a></td></tr>
+    <tr><td>7</td><td>top 15% (offers are proposals)</td><td><span class="t proposal">proposal</span></td><td>n/a</td></tr>
+    <tr><td>8</td><td>0.36%; 3.33%; about 9×; 2018-2020 lists, 2021-2022 test</td><td><span class="t backtest">backtest</span></td><td><a href="#backtest">7</a></td></tr>
+    <tr><td>9</td><td>about $186M; $36M to $61M; $1,240; $43 to $71; 150,000; 850,000; 75% to 84%; slider 10/15/20% → $93M / $139M / $186M and totals; 928.95 × lift</td><td><span class="t calc">calc</span></td><td><a href="#others">3</a>, <a href="#sensitivity">4</a></td></tr>
+    <tr><td>10</td><td>one monthly job; two fields; top 10 items; four thresholds, yearly</td><td><span class="t convention">design</span></td><td><a href="#plan">9</a></td></tr>
+    <tr><td>11</td><td>six rules</td><td><span class="t proposal">proposal</span></td><td><a href="#plan">9</a></td></tr>
+    <tr><td>12</td><td>about 20 weeks; weeks 0, 2, 6, 8, 20; 12-week rollout; 30-minute walkthrough</td><td><span class="t proposal">proposal</span></td><td><a href="#plan">9</a></td></tr>
+    <tr><td>13</td><td>12-week test; 150,000 → 75,000 + 75,000; week 4; week 12; 850,000</td><td><span class="t proposal">proposal</span></td><td><a href="#plan">9</a></td></tr>
+    <tr><td>14</td><td>top 15%; 12 weeks; 850,000; 118 days</td><td><span class="t given">given</span> <span class="t custa">Customer A</span></td><td><a href="#customera">8</a></td></tr>
+    <tr><td>15</td><td>20 bulk accounts, more than 20% of lines with quantity above 20; 2023 or later dropped; about 0.6% duplicates; prices under $1</td><td><span class="t measured">cleaning</span></td><td><a href="#scope">10</a></td></tr>
+    <tr><td>16</td><td>61%; 31%; 97%; 2018-2020; 2022</td><td><span class="t inherited">inherited</span></td><td><a href="#rules">6</a></td></tr>
+    <tr><td>17</td><td>sensitivity table; 150,000 × $6,193 × 20% ≈ $186M; 850,000 × $1,429 ≈ $1.2B; 3% to 5% = $36M to $61M</td><td><span class="t calc">calc</span></td><td><a href="#sensitivity">4</a>, <a href="#others">3</a></td></tr>
+    <tr><td>18</td><td>about 26,889 product codes; Hip &amp; Joint also 13</td><td><span class="t measured">cleaning</span></td><td><a href="#scope">10</a>, <a href="#customera">8</a></td></tr>
+    <tr><td>19</td><td>+20%; +3% to +5%; 2022 scaled to 1,000,000; 2021 → 2022 planned check; 4,856; 728</td><td><span class="t given">given</span> <span class="t measured">measured</span></td><td><a href="#headline">2</a>, <a href="#sample">5</a></td></tr>
+  </tbody>
+</table>
+
+<p class="foot">HexaEdge team guide, December 2026. If a number here and on a slide ever disagree, the register (section 3 of the prompt file) wins. Tell the team and fix the slide.</p>
+</main>
+</body>
+</html>
