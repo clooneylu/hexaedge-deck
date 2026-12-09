@@ -93,7 +93,7 @@ Placeholders are shown in square brackets with a dashed outline. They are delibe
 
 The logo and the six team photos are filled in (taken from slide 2 of the team's PowerPoint; see `assets/manifest.json`). To replace one, overwrite `assets/logo.png` or `assets/team/<name>.jpg` (a `.png` with the same name also works; a missing file falls back to the `[photo]` / `[HexaEdge logo]` placeholder).
 
-After any change, re-run `node export_pdf.mjs` to refresh the PDF.
+After any change, re-run `node export_pdf.mjs` to refresh the PDF. Before publishing a change, also bump the `?v=` tag on the CSS and script links at the top and bottom of `index.html`, so browsers that cached the old files load the new ones.
 
 ## Files
 

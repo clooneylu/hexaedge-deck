@@ -51,7 +51,8 @@
   function makeCtx(el, i) {
     const c = { root: el, i, $: s => el.querySelector(s), $$: s => [...el.querySelectorAll(s)], charts: [], cleanups: [] };
     c.chart = node => { const ch = echarts.init(node, null, { renderer: 'svg' }); c.charts.push(ch); return ch; };
-    if (defs[i].setup) defs[i].setup(c);
+    // a slide that fails to set up must not stop the deck: log it and keep going
+    if (defs[i].setup) { try { defs[i].setup(c); } catch (e) { console.error(`slide ${i + 1}: setup failed`, e); } }
     return c;
   }
   function dispose(c) {
@@ -61,7 +62,7 @@
   }
   function runStep(c, k, instant) {
     const tl = gsap.timeline({ paused: true, defaults: { ease: 'power2.out' } });
-    defs[c.i].steps[k](tl, c, instant);
+    try { defs[c.i].steps[k](tl, c, instant); } catch (e) { console.error(`slide ${c.i + 1}, step ${k + 1} failed`, e); }
     if (instant) { tl.progress(1); tl.kill(); return null; }
     return tl;
   }
