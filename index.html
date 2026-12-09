@@ -58,7 +58,6 @@
 
 <!-- ============ 4. Meet Customer A ============ -->
 <section class="slide s4" data-n="4">
-  <canvas class="ambient" width="64" height="36"></canvas>
   <div class="persona">
     <div class="halo"></div>
     <img src="assets/web/img1_woman_cutout.png" alt="Customer A, illustrated">
@@ -69,12 +68,10 @@
       <p class="fact txt">Buys pet supplements, wipes, dog food and protein shakes</p>
     </div>
   </div>
-  <div class="cam">
-    <div class="vbox">
-      <video class="v1" muted playsinline preload="auto" poster="assets/frames/vid1_first.jpg" src="assets/vid1.mp4"></video>
-      <video class="v2" muted playsinline preload="auto" poster="assets/frames/vid2_first.jpg" src="assets/vid2.mp4"></video>
-      <img class="still" src="assets/frames/vid1_first.jpg" alt="">
-    </div>
+  <div class="cam" aria-hidden="true">
+    <img class="shot shot3" src="assets/web/shot3.jpg" alt="">
+    <img class="shot shot4" src="assets/web/shot4.jpg" alt="">
+    <img class="shot shot5" src="assets/web/shot5w.jpg" alt="">
   </div>
   <div class="pagewrap">
     <div class="page">
@@ -93,6 +90,15 @@
         </div>
       </div>
       <div class="pfoot"><span class="fA">Illustrative mock-up. Today's page is our assumption, to be confirmed with your team.</span><span class="fB">Illustrative mock-up. Items are Customer A's five most-bought products before 2022, by product code; drawings are generic.</span></div>
+    </div>
+    <div class="search" aria-hidden="true">
+      <div class="sload"></div>
+      <div class="sbrand"><svg width="58" height="58" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>search</div>
+      <div class="sbox"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#6B7A96" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span class="stext"></span><span class="caret"></span></div>
+      <div class="ssug">
+        <div class="sg sg1"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#6B7A96" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 2.6 15.4 0 18M12 3c-2.6 2.6-2.6 15.4 0 18"/></svg><span><b>yourstore</b>.com</span></div>
+        <div class="sg sg2"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#6B7A96" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span><b>yourstore</b> near me</span></div>
+      </div>
     </div>
   </div>
   <h2 class="title s4-title">Same customer, same page: now it shows what she actually buys</h2>
@@ -382,12 +388,10 @@
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/Flip.min.js"></script>
 <script src="vendor/echarts.min.js"></script>
-<script src="assets/quad.js"></script>
 <script src="js/art.js"></script>
 <script src="js/homography.js"></script>
 <script src="js/field.js"></script>
 <script src="js/slides.js"></script>
 <script src="js/engine.js"></script>
-<script src="js/calibrate.js"></script>
 </body>
 </html>

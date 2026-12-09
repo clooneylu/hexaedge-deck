@@ -94,7 +94,6 @@ b,strong{font-weight:700}
 .s3 .dots-legend i.g{background:var(--faint);opacity:.6;margin-left:22px}
 
 /* ===== Slide 4: Customer A ===== */
-.s4 .ambient{position:absolute;left:-10%;top:-10%;width:120%;height:120%;filter:blur(60px) saturate(1.1);opacity:0;visibility:hidden}
 .s4 .persona{position:absolute;inset:0}
 .s4 .persona .halo{position:absolute;left:120px;top:90px;width:520px;height:760px;background:radial-gradient(closest-side,rgba(91,184,255,.18),rgba(91,184,255,0))}
 .s4 .persona img{position:absolute;left:268px;top:72px;height:786px}
@@ -105,10 +104,12 @@ b,strong{font-weight:700}
 .s4 .fact .lab{font-size:28px;color:var(--muted);display:block;margin-top:8px}
 .s4 .fact.txt{font-size:32px;line-height:1.35;color:#fff;max-width:640px}
 .s4 .cam{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0;opacity:0;visibility:hidden}
-.s4 .vbox{position:absolute;left:350px;top:0;width:900px;height:900px;overflow:hidden;
-  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%)}
-.s4 .vbox video,.s4 .vbox img{position:absolute;left:0;top:0;width:900px;height:900px;object-fit:cover;display:block}
-.s4 .vbox .v2,.s4 .vbox .still{opacity:0}
+/* the camera: three 2048px stills moved with transforms (js/slides.js, slide 4) */
+.s4 .cam{overflow:hidden;background:#0A1233}
+.s4 .shot{position:absolute;left:0;top:0;width:2048px;height:2048px;max-width:none;transform-origin:0 0;display:block;will-change:transform,opacity}
+.s4 .shot4,.s4 .shot5{opacity:0}
+/* the close-up is widened with blurred margins (assets/web/shot5w.jpg); the soft outer edge only shows while it fades in */
+.s4 .shot5{width:3168px;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 5%,#000 95%,transparent 100%),linear-gradient(180deg,transparent 0,#000 6%,#000 94%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0,#000 5%,#000 95%,transparent 100%),linear-gradient(180deg,transparent 0,#000 6%,#000 94%,transparent 100%);mask-composite:intersect}
 .s4 .s4-title{z-index:6;opacity:0;font-size:42px;top:56px;text-align:center;left:96px;width:1408px}
 .s4 .stagefoot{z-index:7}
 
@@ -151,6 +152,18 @@ b,strong{font-weight:700}
 .page .pfoot{position:absolute;left:64px;top:694px;font-size:16px;color:#51627A}
 .page .pfoot span{position:absolute;left:0;white-space:nowrap}
 .page .pfoot .fB{opacity:0}
+
+/* the search page shown on her screen before the shop loads (same 1280px design width) */
+.s4 .search{position:absolute;inset:0;background:#F4F8FC;border-radius:4px;overflow:hidden;color:#0E1B4D;font-family:var(--body);z-index:2}
+.s4 .sload{position:absolute;left:0;top:0;height:6px;width:0;background:#1F6FEB}
+.s4 .sbrand{position:absolute;left:0;right:0;top:214px;display:flex;justify-content:center;align-items:center;gap:14px;font-family:var(--head);font-weight:700;font-size:68px;letter-spacing:-.03em;color:#33466E}
+.s4 .sbox{position:absolute;left:270px;width:740px;top:334px;height:80px;border-radius:40px;background:#fff;box-shadow:0 0 0 1.5px #CFD9E8,0 6px 18px rgba(14,27,77,.10);display:flex;align-items:center;gap:18px;padding:0 32px;font-size:32px;font-weight:500}
+.s4 .stext{white-space:pre}
+.s4 .caret{width:3px;height:38px;margin-left:-16px;background:#1F6FEB;animation:s4caret 1s steps(1) infinite}
+@keyframes s4caret{50%{opacity:0}}
+.s4 .ssug{position:absolute;left:270px;width:740px;top:426px;padding:10px 0;border-radius:24px;background:#fff;box-shadow:0 0 0 1.5px #CFD9E8,0 10px 24px rgba(14,27,77,.10);opacity:0;visibility:hidden}
+.s4 .sg{display:flex;align-items:center;gap:20px;height:64px;padding:0 32px;font-size:28px;color:#3A4A68}
+.s4 .sg b{color:#0E1B4D}
 
 .s4 .chartlayer{position:absolute;inset:0;background:rgba(5,11,37,.86);opacity:0;visibility:hidden;z-index:5}
 .s4 .cpanel{left:170px;top:134px;width:1260px;height:720px;padding:34px 56px;color:#fff;background:#0C1749}

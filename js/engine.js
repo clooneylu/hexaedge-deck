@@ -1,10 +1,9 @@
 /* Slide engine.
    → / space / click: next step, then next slide.  ←: previous step.  N notes, F fullscreen, G overview.
-   ?print renders every slide in its final state.  ?slide=7&step=end deep-links.  ?novideo uses stills.
-   ?calibrate opens the screen-corner tool (js/calibrate.js). */
+   ?print renders every slide in its final state.  ?slide=7&step=end deep-links. */
 (function () {
   const P = window.PARAMS = new URLSearchParams(location.search);
-  const MODE = P.has('calibrate') ? 'calibrate' : P.has('print') ? 'print' : 'live';
+  const MODE = P.has('print') ? 'print' : 'live';
   window.DECK_MODE = MODE;
   const REDUCED = P.has('reduced') || matchMedia('(prefers-reduced-motion: reduce)').matches;
   const defs = window.SLIDES;
@@ -46,7 +45,6 @@
     const el = tmp.firstElementChild;
     if (forPrint) {
       el.dataset.print = '1';
-      el.querySelectorAll('video').forEach(v => { v.removeAttribute('src'); v.preload = 'none'; v.removeAttribute('poster'); });
     }
     return el;
   }
@@ -109,7 +107,6 @@
     });
     return;
   }
-  if (MODE === 'calibrate') return; // calibrate.js takes over
 
   /* ---------- LIVE MODE ---------- */
   const stage = document.getElementById('stage');

@@ -26,15 +26,38 @@
   const titleIn = (tl, c) => tl.from(c.$('.title'), { autoAlpha: 0, y: 18, duration: .8, ease: 'power3.out' }, 0);
   const footIn = (tl, c, pos) => tl.from(c.$$('.foot'), { autoAlpha: 0, duration: .6 }, pos == null ? .6 : pos);
 
-  /* ---------------- Slide 4 helpers ---------------- */
-  const VIDEO_FAILED = window.VIDEO_FAILED = { v1: false, v2: false };
-  function quadOnStage() {
-    let q = window.QUAD;
-    try { const o = JSON.parse(localStorage.getItem('hexaedge.quad') || 'null'); if (o && o.corners && o.corners.length === 4) q = o; } catch (e) { }
-    const [vw] = q.videoSize || [1440, 1440];
-    const s = 900 / vw; // video box is 900x900 at (350,0) on the stage
-    return q.corners.map(([x, y]) => [350 + x * s, y * s]);
-  }
+  /* ---------------- Slide 4 camera ----------------
+     Three 2048px stills: shot3 (she stands at her desk), shot4 (later, seated at the laptop),
+     shot5 (close-up of the screen, widened to 3168 px with blurred margins). The camera is (cx, cy, z): the shot4 pixel at the stage
+     centre and stage px per shot4 px. shot3 lines up with shot4 as it is (the closed laptop
+     sits where the open one is); shot5 is placed so its screen lies on shot4's screen. */
+  const CAM4 = (() => {
+    const P = [1385.75, 901.75];          // centre of the screen in shot4
+    const Q = [1644.5, 925.5];            // centre of the screen in shot5 (560 px margin added on the left)
+    const k = 0.229;                      // shot5 px -> shot4 px (screen 1783 px wide in shot5, ~395 in shot4)
+    const SCREEN5 = [[753, 338], [2536, 338], [2536, 1513], [753, 1513]];
+    const z0 = 0.78125, c0 = [1024, 640]; // wide: shot3 fills the stage width
+    const z1 = 0.6 / k, c1 = P;           // close: shot5 at 0.6, its screen centred on the stage
+    const at = u => {                     // zoom in log space; the centre follows so the push feels even
+      const z = z0 * Math.pow(z1 / z0, u);
+      const w = (1 / z0 - 1 / z) / (1 / z0 - 1 / z1);
+      return { z, cx: c0[0] + (c1[0] - c0[0]) * w, cy: c0[1] + (c1[1] - c0[1]) * w };
+    };
+    const m = (s, tx, ty) => `matrix(${s},0,0,${s},${tx},${ty})`;
+    const shot4 = ({ z, cx, cy }) => m(z, 800 - z * cx, 450 - z * cy);
+    const SCREEN4 = [[1210, 757], [1602, 767], [1563, 1056], [1168, 1027]]; // the angled screen in shot4
+    // where the screen is on the stage: on shot4's angled screen while the close-up fades in,
+    // turning to face the viewer over the last part of the push (u 0.8 to 1)
+    const screen = u => {
+      const { z, cx, cy } = at(u);
+      const flat = SCREEN5.map(([x, y]) => [800 + z * (P[0] + k * (x - Q[0]) - cx), 450 + z * (P[1] + k * (y - Q[1]) - cy)]);
+      const angled = SCREEN4.map(([x, y]) => [800 + z * (x - cx), 450 + z * (y - cy)]);
+      let b = Math.min(1, Math.max(0, (u - .8) / .2)); b = b * b * (3 - 2 * b);
+      return HOMO.lerpQuad(angled, flat, b);
+    };
+    const shot5 = u => HOMO.toCSS(HOMO.solve(SCREEN5, screen(u)));
+    return { at, shot4, shot5, screen };
+  })();
 
   const SLIDES = [
     /* 1 ------------------------------------------------------------- */
@@ -82,23 +105,27 @@
     {
       title: 'Same customer, same page: now it shows what she actually buys', speaker: '[Speaker 2]', time: '2 min',
       notes: 'Meet Customer A. She is a real customer from your data, anonymised. She ordered from you on 118 different days in 2022. This is what your site shows her today: bananas, batteries, the same list everyone sees. Now the same page with her own items on it. We tested this on past purchases: the list of the best sellers covers 0.36 percent of what customers buy next, a customer\'s own list covers 3.33 percent, about nine times more. If sales for the top group rise 20 percent, that is about 186 million dollars a year. This is expected, not measured.',
-      stepNames: ['Persona', 'Room (video 1)', 'Push-in (video 2)', 'Screen lights up', 'Hit-rate bar', 'The flip', 'Sales chart'],
-      hidePageno: [3, 4],
-      printSteps: [0, 4, 5, 6], thumbStep: 5,
+      stepNames: ['Persona', 'Her evening: camera, search, the site opens', 'Hit-rate bar', 'The flip', 'Sales chart'],
+      hidePageno: [1, 2],
+      printSteps: [0, 2, 3, 4], thumbStep: 3,
       setup(c) {
         c.$('.tiles').innerHTML = ART.tilesHTML();
-        c.v1 = c.$('.v1'); c.v2 = c.$('.v2'); c.still = c.$('.still'); c.vbox = c.$('.vbox');
         c.cam = c.$('.cam'); c.wrap = c.$('.pagewrap'); c.page = c.$('.page');
-        c.persona = c.$('.persona'); c.foot = c.$('.stagefoot'); c.amb = c.$('.ambient');
+        c.persona = c.$('.persona'); c.foot = c.$('.stagefoot');
         c.setFoot = t => { c.foot.textContent = t; };
-        c.useStills = PARAMS.has('novideo') || c.root.dataset.print === '1';
-        [c.v1, c.v2].forEach(v => { if (!v) return; v.muted = true; v.addEventListener('error', () => { VIDEO_FAILED[v === c.v1 ? 'v1' : 'v2'] = true; }); });
-        // camera geometry
-        c.Q0 = quadOnStage(); c.Q1 = HOMO.rectQuad(0, 0, 1600, 900); c.Q2 = HOMO.rectQuad(192, 172, 1216, 684);
-        const qw = (Math.hypot(c.Q0[1][0] - c.Q0[0][0], c.Q0[1][1] - c.Q0[0][1]) + Math.hypot(c.Q0[2][0] - c.Q0[3][0], c.Q0[2][1] - c.Q0[3][1])) / 2;
-        const qh = (Math.hypot(c.Q0[3][0] - c.Q0[0][0], c.Q0[3][1] - c.Q0[0][1]) + Math.hypot(c.Q0[2][0] - c.Q0[1][0], c.Q0[2][1] - c.Q0[1][1])) / 2;
-        c.h0 = 1280 * qh / qw; // page height on the laptop screen, so the page is not stretched
-        c.camT = { t: 0 };
+        c.shots = c.$$('.shot');
+        c.shots.forEach(im => { if (im.decode) im.decode().catch(() => { }); });
+        c.search = c.$('.search'); c.stext = c.$('.stext');
+        // the screen's place on the stage at the end of the push; the page is laid out at its aspect
+        c.Q0 = CAM4.screen(1); c.Q1 = HOMO.rectQuad(0, 0, 1600, 900); c.Q2 = HOMO.rectQuad(192, 172, 1216, 684);
+        c.h0 = 1280 * (c.Q0[3][1] - c.Q0[0][1]) / (c.Q0[1][0] - c.Q0[0][0]);
+        c.camU = { u: 0 }; c.camT = { t: 0 }; c.wrapOn = false;
+        c.setCam = u => {
+          const t4 = CAM4.shot4(CAM4.at(u));
+          c.shots[0].style.transform = t4; c.shots[1].style.transform = t4; c.shots[2].style.transform = CAM4.shot5(u);
+          if (c.wrapOn) { c.wrap.style.height = c.h0 + 'px'; c.wrap.style.transform = HOMO.rectToQuad(1280, c.h0, CAM4.screen(u)); }
+        };
+        c.setCam(0);
         c.apply = t => {
           let quad, h;
           if (t <= 1) { quad = HOMO.lerpQuad(c.Q0, c.Q1, t); h = HOMO.lerp(c.h0, 720, t); }
@@ -106,53 +133,6 @@
           c.wrap.style.height = h + 'px';
           c.wrap.style.transform = HOMO.rectToQuad(1280, h, quad);
           if (t <= 1) c.cam.style.transform = HOMO.quadToQuad(c.Q0, quad);
-        };
-        // ambient glow at the sides of the square video, drawn from the visible frame
-        const ctx2 = c.amb.getContext('2d');
-        c.drawAmb = () => {
-          const src = [c.still, c.v2, c.v1].find(e => e && +getComputedStyle(e).opacity > .5 && (e.tagName === 'IMG' ? e.complete && e.naturalWidth : e.readyState >= 2));
-          if (src) { try { ctx2.drawImage(src, 0, 0, 64, 36); } catch (e) { } }
-        };
-        let raf = 0; const loop = () => { c.drawAmb(); raf = requestAnimationFrame(loop); };
-        c.startAmb = () => { if (!raf) loop(); };
-        c.stopAmb = () => { cancelAnimationFrame(raf); raf = 0; };
-        c.still.addEventListener('load', () => c.drawAmb());
-        c.cleanups.push(() => { c.stopAmb(); [c.v1, c.v2].forEach(v => { try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) { } }); });
-        c.showStill = src => { c.still.src = src; gsap.set(c.still, { opacity: 1 }); [c.v1, c.v2].forEach(v => { try { v.pause(); } catch (e) { } }); };
-        c.play = (tl, which, I, at) => {
-          const v = which === 'v1' ? c.v1 : c.v2, other = which === 'v1' ? c.v2 : c.v1;
-          const last = `assets/frames/${which === 'v1' ? 'vid1' : 'vid2'}_last.jpg`;
-          if (I) { tl.call(() => { gsap.set([c.v1, c.v2], { opacity: 0 }); c.showStill(last); }, null, at); return; }
-          if (c.useStills || VIDEO_FAILED[which]) { c.fakeMove(tl, which, at); return; }
-          tl.call(() => {
-            gsap.set(other, { opacity: 0 }); gsap.set(v, { opacity: 1 });
-            try { v.currentTime = 0; } catch (e) { }
-            const p = v.play();
-            const fail = () => { VIDEO_FAILED[which] = true; gsap.to(c.still, { opacity: 1, duration: .6 }); c.still.src = last; };
-            if (p && p.then) p.then(() => gsap.set(c.still, { opacity: 0 })).catch(fail); else gsap.set(c.still, { opacity: 0 });
-          }, null, at);
-          tl.to({}, { duration: ((v.duration && isFinite(v.duration)) ? v.duration : 5.04) + .12 });
-          tl.call(() => c.showStill(last));
-        };
-        // fallback without video: still frames, a crossfade and a slow scale
-        c.fakeMove = (tl, which, at) => {
-          const from = which === 'v1' ? 'assets/frames/vid1_first.jpg' : 'assets/frames/vid1_last.jpg';
-          const to = which === 'v1' ? 'assets/frames/vid1_last.jpg' : 'assets/frames/vid2_last.jpg';
-          let top;
-          tl.call(() => {
-            gsap.set([c.v1, c.v2], { opacity: 0 }); c.showStill(from);
-            top = new Image(); top.src = to; top.className = 'fake'; top.style.cssText = 'opacity:0';
-            c.vbox.appendChild(top);
-          }, null, at);
-          if (which === 'v1') {
-            tl.fromTo(c.still, { scale: 1 }, { scale: 1.05, duration: 3.2, ease: 'power1.inOut', transformOrigin: '50% 40%' });
-            tl.to({}, { duration: 1.4, onStart: () => gsap.to(top, { opacity: 1, duration: 1.4 }) }, '-=1.4');
-          } else {
-            // push toward the laptop screen in img4 (screen centre ~ 67% / 44%)
-            tl.fromTo(c.still, { scale: 1, x: 0 }, { scale: 2.6, x: -132, duration: 2.8, ease: 'power2.in', transformOrigin: '67.7% 44%' });
-            tl.to({}, { duration: 1.0, onStart: () => gsap.to(top, { opacity: 1, duration: 1.0 }) }, '-=1.0');
-          }
-          tl.call(() => { c.showStill(to); gsap.set(c.still, { scale: 1, x: 0 }); c.vbox.querySelectorAll('.fake').forEach(e => e.remove()); });
         };
         c.showChart = I => {
           const ch = c.chart(c.$('.chart'));
@@ -178,25 +158,32 @@
             .from(c.$$('.fact'), { autoAlpha: 0, y: 26, duration: .7, stagger: .9, ease: 'power3.out' }, 1.1)
             .from(c.foot, { autoAlpha: 0, duration: .5 }, 1.0);
         },
-        // 2. room: crossfade to img3 / vid1
-        (tl, c, I) => {
-          tl.to(c.persona, { autoAlpha: 0, duration: .7 }, 0)
-            .call(() => { c.setFoot(''); c.still.src = 'assets/frames/vid1_first.jpg'; gsap.set(c.still, { opacity: 1 }); }, null, 0)
-            .to(c.cam, { autoAlpha: 1, duration: 1.0 }, .3)
-            .to(c.amb, { autoAlpha: .6, duration: 1.2 }, .3)
-            .call(() => { c.drawAmb(); if (!I) c.startAmb(); }, null, .3);
-          c.play(tl, 'v1', I, 1.3);
-        },
-        // 3. push-in: vid2 ends static on the blank screen
-        (tl, c, I) => { c.play(tl, 'v2', I, 0); if (I) tl.call(() => c.drawAmb()); },
-        // 4. screen lights up, then the camera moves into the page
+        // 2. one press, about 9 s: push from the room into her screen, she searches, the shop opens, the camera enters the page
         (tl, c) => {
-          tl.call(() => { c.camT.t = 0; c.apply(0); }, null, 0)
-            .to(c.wrap, { autoAlpha: 1, duration: 1.0, ease: 'power2.out' }, .1)
-            .to(c.camT, { t: 1, duration: 2.0, ease: 'power3.inOut', onUpdate: () => c.apply(c.camT.t) }, 1.9)
-            .to(c.cam, { autoAlpha: 0, duration: 1.1, ease: 'power2.in' }, 2.5)
-            .to(c.amb, { autoAlpha: 0, duration: 1.0 }, 2.2)
-            .call(() => c.stopAmb(), null, 3.9);
+          const word = 'yourstore', keys = [0, .1, .19, .3, .38, .5, .6, .68, .78]; // key times, slightly uneven like real typing
+          const typed = { t: -1 };
+          c.stext.textContent = '';
+          tl.call(() => c.setFoot(''), null, 0)
+            .to(c.persona, { autoAlpha: 0, duration: .7 }, 0)
+            .to(c.cam, { autoAlpha: 1, duration: .9 }, .2)
+            .to(c.camU, { u: 1, duration: 5.0, ease: 'sine.inOut', onUpdate: () => c.setCam(c.camU.u) }, .2)
+            .to(c.shots[1], { opacity: 1, duration: 1.0, ease: 'sine.inOut' }, 1.3)   // later that evening: the laptop is open
+            .to(c.shots[2], { opacity: 1, duration: .7, ease: 'sine.inOut' }, 3.6)    // into the close-up
+            // the screen: a search page, she types the shop's name
+            .call(() => { c.wrapOn = true; c.setCam(c.camU.u); }, null, 4.5)
+            .to(c.wrap, { autoAlpha: 1, duration: .5, ease: 'power1.out' }, 4.5)
+            .to(typed, { t: keys[keys.length - 1], duration: keys[keys.length - 1], ease: 'none', onUpdate: () => { c.stext.textContent = word.slice(0, keys.filter(k => k <= typed.t + 1e-6).length); } }, 5.1)
+            .to(c.$('.ssug'), { autoAlpha: 1, duration: .25 }, 5.5)
+            .to(c.$('.sg1'), { backgroundColor: '#E4EDFB', duration: .15 }, 6.05)
+            .to(c.$('.caret'), { autoAlpha: 0, duration: .1 }, 6.2)
+            .to(c.$('.sload'), { width: '100%', duration: .5, ease: 'power1.inOut' }, 6.2)
+            .call(() => { c.wrapOn = false; }, null, 6.6)
+            .to(c.search, { autoAlpha: 0, duration: .35 }, 6.65)
+            .from(c.$$('.tile'), { autoAlpha: 0, y: 18, duration: .4, stagger: .06, ease: 'power2.out' }, 6.75)
+            // the camera goes into the page
+            .call(() => { c.camT.t = 0; c.apply(0); }, null, 7.25)
+            .to(c.camT, { t: 1, duration: 2.0, ease: 'power3.inOut', onUpdate: () => c.apply(c.camT.t) }, 7.3)
+            .to(c.cam, { autoAlpha: 0, duration: 1.1, ease: 'power2.in' }, 7.9);
         },
         // 5. hit-rate bar 1
         (tl, c, I) => {

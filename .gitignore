@@ -13,3 +13,10 @@ assets/img2_room.png
 assets/img3_standing.png
 assets/img4_seated.png
 assets/img5_screen.png
+# slide 4 used to play two videos; it now uses the stills in assets/web/ (shot3, shot4, shot5w)
+assets/vid1.mp4
+assets/vid2.mp4
+assets/frames/
+assets/quad.json
+assets/quad.js
+js/calibrate.js
